@@ -73,7 +73,9 @@ const viewport = ref(null)
 const stage = ref(null)
 const view = reactive({ x: 40, y: 40, k: 1 })
 const dragging = ref(false)
-let pointer = null
+const pointers = new Map()
+let pinch = null
+let panLast = null
 let moved = false
 
 const layout = computed(() => computeLayout(props.persons, { mode: props.mode, focusId: props.focusId }))
@@ -126,14 +128,48 @@ function zoomBy(factor) {
 }
 
 function onPointerDown(e) {
-  pointer = { id: e.pointerId, x: e.clientX, y: e.clientY }
-  moved = false
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+  if (pointers.size === 1) {
+    panLast = { x: e.clientX, y: e.clientY }
+    moved = false
+  } else if (pointers.size === 2) {
+    // pinch tactile : zoom autour du point médian des deux doigts
+    const [a, b] = [...pointers.values()]
+    pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
+    moved = true
+    dragging.value = true
+    for (const id of pointers.keys()) {
+      try { viewport.value.setPointerCapture(id) } catch { /* pointeur déjà relâché */ }
+    }
+  }
 }
 
 function onPointerMove(e) {
-  if (!pointer || e.pointerId !== pointer.id) return
-  const dx = e.clientX - pointer.x
-  const dy = e.clientY - pointer.y
+  if (!pointers.has(e.pointerId)) return
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+  if (pointers.size >= 2 && pinch) {
+    const [a, b] = [...pointers.values()]
+    const dist = Math.hypot(a.x - b.x, a.y - b.y)
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+    const rect = viewport.value.getBoundingClientRect()
+    if (pinch.dist > 0 && dist > 0) {
+      const px = mid.x - rect.left
+      const py = mid.y - rect.top
+      const k2 = clampK(view.k * (dist / pinch.dist))
+      view.x = px - ((px - view.x) * k2) / view.k
+      view.y = py - ((py - view.y) * k2) / view.k
+      view.k = k2
+    }
+    view.x += mid.x - pinch.mid.x
+    view.y += mid.y - pinch.mid.y
+    pinch = { dist, mid }
+    return
+  }
+
+  if (!panLast) return
+  const dx = e.clientX - panLast.x
+  const dy = e.clientY - panLast.y
   if (!moved) {
     if (Math.hypot(dx, dy) < 4) return
     // la capture ne démarre qu'au vrai pan, sinon elle vole le click des cartes
@@ -143,14 +179,20 @@ function onPointerMove(e) {
   }
   view.x += dx
   view.y += dy
-  pointer.x = e.clientX
-  pointer.y = e.clientY
+  panLast = { x: e.clientX, y: e.clientY }
 }
 
 function onPointerUp(e) {
-  if (pointer && e.pointerId === pointer.id) {
-    viewport.value.releasePointerCapture?.(e.pointerId)
-    pointer = null
+  if (!pointers.has(e.pointerId)) return
+  pointers.delete(e.pointerId)
+  try { viewport.value.releasePointerCapture?.(e.pointerId) } catch { /* déjà relâché */ }
+  if (pointers.size < 2) pinch = null
+  if (pointers.size === 1) {
+    const [rest] = [...pointers.values()]
+    panLast = { x: rest.x, y: rest.y }
+  }
+  if (pointers.size === 0) {
+    panLast = null
     dragging.value = false
   }
 }

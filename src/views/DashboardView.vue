@@ -28,7 +28,7 @@
           </div>
         </div>
 
-        <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))">
+        <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr))">
           <section class="card">
             <h2 style="display: flex; align-items: center; gap: 8px">
               <AppIcon name="calendar" :size="20" /> Événements du jour

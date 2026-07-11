@@ -382,13 +382,13 @@ textarea.input {
 
 .grid-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: var(--space-md);
 }
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
   gap: var(--space-md);
 }
 
@@ -858,10 +858,26 @@ textarea.input {
 }
 
 @media (max-width: 900px) {
-  .tree-layout { flex-direction: column; }
+  .tree-layout {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tree-main { min-height: 62dvh; }
+
+  /* panneau de détails en bottom sheet sur mobile / tablette */
   .details-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: 100%;
-    max-height: none;
+    max-height: 62dvh;
+    border-radius: 12px 12px 0 0;
+    border-bottom: 0;
+    box-shadow: var(--shadow-lg);
+    z-index: calc(var(--z-nav) + 10);
+    padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom));
   }
 }
 
@@ -1163,6 +1179,48 @@ textarea.input {
 }
 
 .print-header { display: none; }
+
+/* ------------------------------------------------------------------ */
+/* Responsive : petits écrans                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  .container { padding: 0 var(--space-md); }
+
+  .page { padding: var(--space-md) 0 var(--space-xl); }
+
+  h1 { font-size: 20px; }
+
+  /* 16px minimum pour éviter le zoom automatique d'iOS au focus */
+  .input,
+  .select,
+  textarea.input {
+    font-size: 16px;
+  }
+
+  .app-nav-inner { gap: 8px; }
+
+  .nav-family-badge { display: none; }
+
+  .brand { font-size: 14px; }
+
+  .search-box {
+    min-width: 0;
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .tree-toolbar { padding: 6px; }
+
+  .modal-body,
+  .modal-header,
+  .modal-footer {
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
+  .login-form-panel { padding: var(--space-md); }
+}
 
 /* ------------------------------------------------------------------ */
 /* Impression : uniquement l'arbre filtré, mis à l'échelle             */

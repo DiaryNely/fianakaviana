@@ -15,7 +15,7 @@
       <div v-if="store.state.error" class="alert alert-danger" role="alert">{{ store.state.error }}</div>
       <div v-if="store.state.loading && !persons.length" class="spinner" role="status" aria-label="Chargement" />
 
-      <div v-else class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr))">
+      <div v-else class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr))">
         <section class="card">
           <h2 style="display: flex; align-items: center; gap: 8px">
             <AppIcon name="cake" :size="20" /> Anniversaires de naissance

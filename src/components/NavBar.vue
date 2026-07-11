@@ -20,7 +20,7 @@
 
       <div class="nav-spacer" />
 
-      <span v-if="store.state.family && !onLogin" class="badge badge-neutral" style="max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
+      <span v-if="store.state.family && !onLogin" class="badge badge-neutral nav-family-badge" style="max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
         {{ store.state.family.nom }}
       </span>
 
