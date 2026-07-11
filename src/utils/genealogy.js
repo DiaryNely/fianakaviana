@@ -4,8 +4,8 @@
  * filtres, statistiques, événements et recherche.
  */
 
-export const CARD_W = 200
-export const CARD_H = 82
+export const CARD_W = 210
+export const CARD_H = 88
 const COUPLE_GAP = 28
 const SIBLING_GAP = 42
 const TREE_GAP = 96

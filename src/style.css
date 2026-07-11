@@ -603,15 +603,16 @@ textarea.input {
 
 .person-card {
   position: absolute;
-  width: 200px;
-  height: 82px;
+  width: 210px;
+  height: 88px;
   display: flex;
-  flex-direction: column;
+  align-items: stretch;
   padding: 0;
   font-family: var(--font-body);
   text-align: left;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
+  border-left: 3px solid var(--color-border-strong);
   border-radius: var(--radius);
   overflow: hidden;
   cursor: pointer;
@@ -620,43 +621,70 @@ textarea.input {
   box-shadow: var(--shadow-sm);
 }
 
+.person-card.genre-M { border-left-color: var(--color-male); }
+.person-card.genre-F { border-left-color: var(--color-female); }
+
 .person-card:hover {
   border-color: #a1a1aa;
   box-shadow: var(--shadow-md);
 }
+
+.person-card.genre-M:hover { border-left-color: var(--color-male); }
+.person-card.genre-F:hover { border-left-color: var(--color-female); }
 
 .person-card.selected {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.22), var(--shadow-md);
 }
 
-.person-card-header {
+.person-photo {
+  flex: none;
+  width: 56px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 9px;
-  border-bottom: 1px solid var(--color-border);
-  background: #fafafa;
-  border-left: 3px solid var(--color-border-strong);
-}
-
-.person-card.genre-M .person-card-header {
-  border-left-color: var(--color-male);
-  background: var(--color-male-soft);
-}
-
-.person-card.genre-F .person-card-header {
-  border-left-color: var(--color-female);
-  background: var(--color-female-soft);
-}
-
-.person-card.deceased .person-card-header {
+  justify-content: center;
   background: #f4f4f5;
+  border-right: 1px solid var(--color-border);
+  color: var(--color-muted-text);
+  font-size: 15px;
+  font-weight: 650;
+  overflow: hidden;
+}
+
+.person-card.genre-M .person-photo {
+  background: var(--color-male-soft);
+  color: var(--color-male);
+}
+
+.person-card.genre-F .person-photo {
+  background: var(--color-female-soft);
+  color: var(--color-female);
+}
+
+.person-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.person-card.deceased .person-photo img {
+  filter: grayscale(0.9);
+}
+
+.person-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 10px;
 }
 
 .person-card-name {
-  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
   min-width: 0;
   font-size: 13px;
   font-weight: 600;
@@ -673,29 +701,12 @@ textarea.input {
   color: #52525b;
 }
 
-.person-card-rows {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 11px;
-  gap: 2px;
-}
-
 .person-card-row {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
   font-size: 11.5px;
-}
-
-.person-card-row .row-label {
   color: var(--color-muted-text);
-  font-size: 10px;
-  font-weight: 550;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .person-card-row .row-value {
@@ -814,10 +825,36 @@ textarea.input {
 }
 
 .details-panel {
-  width: 320px;
+  width: 390px;
   flex: none;
   overflow-y: auto;
   max-height: calc(100dvh - 190px);
+}
+
+@media (max-width: 1100px) {
+  .details-panel { width: 340px; }
+}
+
+.relation-avatar {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f4f5;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-muted-text);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.relation-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 @media (max-width: 900px) {

@@ -36,37 +36,24 @@
       </template>
     </div>
 
-    <template v-if="parents.length">
-      <h3>Parents</h3>
-      <ul class="relation-list">
-        <li v-for="p in parents" :key="p.id">
-          <button class="relation-link" type="button" @click="$emit('goto', p.id)">
-            <AppIcon name="user" /> {{ fullName(p) }}
-          </button>
-        </li>
-      </ul>
-    </template>
-
-    <template v-if="conjoints.length">
-      <h3>{{ conjoints.length > 1 ? 'Conjoints' : 'Conjoint(e)' }}</h3>
-      <ul class="relation-list">
-        <li v-for="p in conjoints" :key="p.id">
-          <button class="relation-link" type="button" @click="$emit('goto', p.id)">
-            <AppIcon name="heart" /> {{ fullName(p) }}
-          </button>
-        </li>
-      </ul>
-    </template>
-
-    <template v-if="children.length">
-      <h3>Enfants</h3>
-      <ul class="relation-list">
-        <li v-for="p in children" :key="p.id">
-          <button class="relation-link" type="button" @click="$emit('goto', p.id)">
-            <AppIcon name="user" /> {{ fullName(p) }}
-          </button>
-        </li>
-      </ul>
+    <template v-for="group in relationGroups" :key="group.title">
+      <template v-if="group.persons.length">
+        <h3>{{ group.title }}</h3>
+        <ul class="relation-list">
+          <li v-for="p in group.persons" :key="p.id">
+            <button class="relation-link" type="button" @click="$emit('goto', p.id)">
+              <span class="relation-avatar">
+                <img v-if="p.photo" :src="p.photo" :alt="''" />
+                <template v-else>{{ initials(p) }}</template>
+              </span>
+              <span>
+                {{ fullName(p) }}
+                <span class="muted tabular" style="display: block; font-size: 11.5px">{{ lifespan(p) }}</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </template>
     </template>
 
     <h3>Affichage de l'arbre</h3>
@@ -122,7 +109,7 @@
 <script setup>
 import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { fullName, initials, formatDate } from '../utils/format'
+import { fullName, initials, formatDate, lifespan } from '../utils/format'
 import { indexById, childrenOf, parentsOf, ageOf } from '../utils/genealogy'
 
 const props = defineProps({
@@ -140,4 +127,10 @@ const children = computed(() =>
   childrenOf(props.persons, props.person.id).sort((a, b) => String(a.dateNaissance || '').localeCompare(String(b.dateNaissance || '')))
 )
 const age = computed(() => ageOf(props.person))
+
+const relationGroups = computed(() => [
+  { title: 'Parents', persons: parents.value },
+  { title: conjoints.value.length > 1 ? 'Conjoints' : 'Conjoint(e)', persons: conjoints.value },
+  { title: 'Enfants', persons: children.value }
+])
 </script>
