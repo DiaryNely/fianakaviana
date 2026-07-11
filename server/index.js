@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
-const DATA_DIR = path.join(ROOT, 'data')
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data')
 const FAMILIES_DIR = path.join(DATA_DIR, 'families')
 const INDEX_FILE = path.join(DATA_DIR, 'families.json')
 const DIST_DIR = path.join(ROOT, 'dist')
@@ -341,8 +341,23 @@ async function route(req, res) {
   throw httpError(404, 'Route inconnue')
 }
 
+// premier démarrage sur un volume vide : copie des données du dépôt
+async function ensureDataSeed() {
+  try {
+    await fs.access(INDEX_FILE)
+  } catch {
+    const repoData = path.join(ROOT, 'data')
+    await fs.mkdir(DATA_DIR, { recursive: true })
+    if (path.resolve(repoData) !== path.resolve(DATA_DIR)) {
+      await fs.cp(repoData, DATA_DIR, { recursive: true }).catch(() => {})
+    }
+    try { await fs.access(INDEX_FILE) } catch { await writeJsonAtomic(INDEX_FILE, []) }
+  }
+}
+
 export function startApiServer(port = 3210) {
   if (globalThis.__genealogyApiServer) return globalThis.__genealogyApiServer
+  ensureDataSeed().catch(console.error)
   const server = http.createServer(async (req, res) => {
     try {
       await route(req, res)
