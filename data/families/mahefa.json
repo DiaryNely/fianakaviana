@@ -1,0 +1,82 @@
+{
+  "id": "mahefa",
+  "nom": "Mahefa",
+  "description": "",
+  "createdAt": "2026-07-11T12:48:58.301Z",
+  "persons": [
+    {
+      "id": "p-8527168b",
+      "nom": "Raeliarisoa",
+      "prenom": "Marie Jeanne",
+      "genre": "F",
+      "photo": null,
+      "dateNaissance": null,
+      "dateDeces": null,
+      "telephone": "",
+      "adresse": "",
+      "pereId": null,
+      "mereId": null,
+      "conjointIds": [
+        "p-a724840f"
+      ]
+    },
+    {
+      "id": "p-a724840f",
+      "nom": "Mahefa",
+      "prenom": "Benjamin",
+      "genre": "M",
+      "photo": null,
+      "dateNaissance": null,
+      "dateDeces": null,
+      "telephone": "",
+      "adresse": "",
+      "pereId": null,
+      "mereId": null,
+      "conjointIds": [
+        "p-8527168b"
+      ]
+    },
+    {
+      "id": "p-d3907c2f",
+      "nom": "Mahefa",
+      "prenom": "Arisoa",
+      "genre": "F",
+      "photo": null,
+      "dateNaissance": null,
+      "dateDeces": null,
+      "telephone": "",
+      "adresse": "",
+      "pereId": "p-a724840f",
+      "mereId": "p-8527168b",
+      "conjointIds": []
+    },
+    {
+      "id": "p-f0470d09",
+      "nom": "Mahefa",
+      "prenom": "Arivelo",
+      "genre": "M",
+      "photo": null,
+      "dateNaissance": null,
+      "dateDeces": null,
+      "telephone": "",
+      "adresse": "",
+      "pereId": "p-a724840f",
+      "mereId": "p-8527168b",
+      "conjointIds": []
+    },
+    {
+      "id": "p-30f11f23",
+      "nom": "Mahefa",
+      "prenom": "Doda",
+      "genre": "M",
+      "photo": null,
+      "dateNaissance": null,
+      "dateDeces": null,
+      "telephone": "",
+      "adresse": "",
+      "pereId": "p-a724840f",
+      "mereId": "p-8527168b",
+      "conjointIds": []
+    }
+  ]
+}

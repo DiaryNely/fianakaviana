@@ -1,0 +1,13 @@
+[
+  {
+    "id": "mahefa",
+    "nom": "Mahefa",
+    "description": "",
+    "createdAt": "2026-07-11T12:48:58.301Z"
+  },{
+    "id": "rakotomalala",
+    "nom": "Rakotomalala",
+    "description": "Quatre générations originaires d'Antananarivo.",
+    "createdAt": "2026-07-11T08:00:00.000Z"
+  }
+]
