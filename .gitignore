@@ -30,3 +30,8 @@ serviceAccount*.json
 .vercel
 
 !.env.example
+
+# skills d agents (ne pas publier)
+.claude/skills/
+.agents/
+skills-lock.json
