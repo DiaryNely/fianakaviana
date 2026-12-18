@@ -5,7 +5,7 @@ import { ageOf } from '../lib/genealogy'
 const year = (iso) => (iso ? iso.slice(0, 4) : '')
 
 /** Fiche d'une personne dans l'arbre : prénom, nom, années. */
-function PersonCard({ person, x, y, selected, onSelect }) {
+function PersonCard({ person, x, y, selected, onSelect, onPhoto }) {
   const died = year(person.dateDeces)
   const born = year(person.dateNaissance)
   const gone = Boolean(person.decede || person.dateDeces)
@@ -22,7 +22,10 @@ function PersonCard({ person, x, y, selected, onSelect }) {
       data-person={person.id}
       onClick={() => onSelect(person.id)}
     >
-      <span className="pcard-photo">
+      <span
+        className="pcard-photo"
+        {...(person.photo && onPhoto ? { 'data-zoom': '', onClick: (e) => { e.stopPropagation(); onPhoto(person) } } : {})}
+      >
         {person.photo ? <img src={person.photo} alt="" draggable="false" /> : initials(person)}
       </span>
       <span className="pcard-body">

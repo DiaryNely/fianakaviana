@@ -26,7 +26,7 @@ export default function PersonProfile({ person, persons, isAdmin, onGoto, onFilt
   return (
     <div className="profile">
       <header className="profile-head">
-        <Avatar person={person} className="portrait" />
+        <Avatar person={person} className="portrait" zoomable />
         <div className="profile-id">
           <h2 className="profile-first">
             {person.prenom}

@@ -1,5 +1,6 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import PersonCard from './PersonCard'
+import { openPhoto } from './PhotoViewer'
 import { computeLayout, indexById, CARD_W, CARD_H } from '../lib/genealogy'
 
 const clampK = (k) => Math.min(2.5, Math.max(0.08, k))
@@ -35,9 +36,9 @@ const Edges = memo(function Edges({ layout }) {
   )
 })
 
-const Nodes = memo(function Nodes({ layout, byId, selectedId, onSelect }) {
+const Nodes = memo(function Nodes({ layout, byId, selectedId, onSelect, onPhoto }) {
   return layout.nodes.map((n) => (
-    <PersonCard key={n.id} person={byId.get(n.id)} x={n.x} y={n.y} selected={n.id === selectedId} onSelect={onSelect} />
+    <PersonCard key={n.id} person={byId.get(n.id)} x={n.x} y={n.y} selected={n.id === selectedId} onSelect={onSelect} onPhoto={onPhoto} />
   ))
 })
 
@@ -224,6 +225,10 @@ const TreeCanvas = forwardRef(function TreeCanvas({ persons, mode, focusId, sele
     if (!gesture.current.moved) onSelect(id)
   }, [onSelect])
 
+  const handlePhoto = useCallback((person) => {
+    if (!gesture.current.moved) openPhoto(person)
+  }, [])
+
   return (
     <div
       ref={viewport}
@@ -236,7 +241,7 @@ const TreeCanvas = forwardRef(function TreeCanvas({ persons, mode, focusId, sele
     >
       <div ref={stage} className="tree-stage" style={{ width: layout.width, height: layout.height }}>
         <Edges layout={layout} />
-        <Nodes layout={layout} byId={byId} selectedId={selectedId} onSelect={handleSelect} />
+        <Nodes layout={layout} byId={byId} selectedId={selectedId} onSelect={handleSelect} onPhoto={handlePhoto} />
       </div>
     </div>
   )
