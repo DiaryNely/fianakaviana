@@ -32,7 +32,8 @@ Mise en place unique :
 
 1. Console Firebase → Authentication → **Commencer**, puis fournisseur **Email/Mot de passe** → Activer.
 2. `npm run create-admin -- vous@exemple.com "un mot de passe de 8 caractères ou plus"`
-3. Connexion sur `/admin` avec cet email. « Mot de passe oublié » envoie un email de réinitialisation.
+3. Connexion sur `/admin` avec cet email. L'œil du champ mot de passe l'affiche ou le masque.
+   Pour changer de mot de passe, relancez `npm run create-admin` avec le même email et le nouveau mot de passe.
 
 ---
 
@@ -209,6 +210,6 @@ uniquement via l'API (SDK admin) : `firestore.rules` interdit tout accès direct
    (`npm run create-admin`), il n'y a plus de mot de passe à placer dans l'environnement.
 5. Importer le dépôt dans Vercel (build `npm run build`, configuré dans `vercel.json`).
 
-Sécurité de la connexion : le blocage des essais répétés, le hachage des mots de passe et la réinitialisation
-sont assurés par Firebase Authentication. Les jetons d'identité durent 1 h et sont renouvelés automatiquement ;
+Sécurité de la connexion : le blocage des essais répétés, le hachage des mots de passe
+est assuré par Firebase Authentication. Les jetons d'identité durent 1 h et sont renouvelés automatiquement ;
 retirer le droit `admin` d'un compte prend effet au plus tard à l'expiration de son jeton.

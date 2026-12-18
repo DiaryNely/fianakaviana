@@ -329,8 +329,8 @@ async function route(req, res) {
 
 // Gestionnaire HTTP unique : utilisé par le serveur Node et par la fonction Vercel (api/[...path].js).
 export async function handler(req, res) {
-  for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v)
   try {
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v)
     await route(req, res)
   } catch (e) {
     send(res, e.status || 500, { error: e.status ? e.message : 'Erreur serveur' }, e.retryAfter ? { 'Retry-After': String(e.retryAfter) } : {})

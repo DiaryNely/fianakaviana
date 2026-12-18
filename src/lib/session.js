@@ -66,16 +66,6 @@ export async function logout() {
   session.set({ ready: true, isAdmin: false, expired: false, email: '' })
 }
 
-export async function resetPassword(email) {
-  const { auth, sendPasswordResetEmail } = await loadAuth()
-  try {
-    await sendPasswordResetEmail(auth, email.trim())
-  } catch (e) {
-    // pas d'indication sur l'existence du compte : seules les erreurs de saisie ou de réseau sont remontées
-    if (e?.code === 'auth/invalid-email' || e?.code === 'auth/network-request-failed') throw explain(e)
-  }
-}
-
 /** Appelé par l'API quand le serveur refuse le jeton : retour en lecture seule. */
 export function expireSession() {
   session.set({ isAdmin: false, expired: true })

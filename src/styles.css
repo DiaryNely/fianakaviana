@@ -170,6 +170,28 @@ img { display: block; }
 }
 .input::placeholder { color: var(--faint); font-weight: 400; }
 .input:focus { outline: none; border-color: var(--jacaranda); box-shadow: 0 0 0 4px rgba(90, 58, 158, 0.16); }
+/* champ mot de passe avec bouton afficher / masquer */
+.input-wrap { position: relative; }
+.input-wrap .input { padding-right: 56px; }
+.input-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.input-toggle:hover { background: var(--brume); color: var(--night); }
+.input-toggle[aria-pressed='true'] { color: var(--jacaranda); }
+
 textarea.input { padding: 14px 16px; min-height: 100px; resize: vertical; line-height: 1.45; }
 input[type='date'].input { padding-right: 12px; }
 

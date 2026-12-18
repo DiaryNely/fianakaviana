@@ -35,7 +35,7 @@ export default function JoinForm({ autoFocus = false, onJoined }) {
 
   return (
     <form className="code-form" onSubmit={submit} noValidate>
-      <label className="label" htmlFor="family-code" style={{ display: 'block', marginBottom: 8 }}>Code de la famille</label>
+      <label className="label" htmlFor="family-code" style={{ display: 'block', marginBottom: 8 }}>Entrez le code de votre famille</label>
       <input
         id="family-code"
         className="code-input"

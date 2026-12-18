@@ -1,6 +1,6 @@
 // Service worker : coquille de l'app hors ligne ; les données (/api) passent toujours par le réseau,
 // avec repli sur la dernière réponse en lecture pour consulter un arbre déjà visité sans connexion.
-const VERSION = 'v4'
+const VERSION = 'v5'
 const SHELL = `genea-shell-${VERSION}`
 const DATA = `genea-data-${VERSION}`
 
@@ -43,7 +43,12 @@ self.addEventListener('fetch', (e) => {
   }
 
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(() => caches.match('/')))
+    e.respondWith(
+      fetch(req).catch(async () =>
+        (await caches.match('/')) ||
+        new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Hors ligne</title><body style="font-family:system-ui;padding:32px"><h1>Hors ligne</h1><p>Fianakaviana a besoin d\'une connexion pour s\'ouvrir la première fois. Réessayez une fois en ligne.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+      )
+    )
     return
   }
 
@@ -52,6 +57,6 @@ self.addEventListener('fetch', (e) => {
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(SHELL).then((c) => c.put(req, copy)) }
       return res
-    }))
+    }).catch(() => new Response('', { status: 504 })))
   )
 })

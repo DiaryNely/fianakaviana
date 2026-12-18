@@ -54,7 +54,7 @@ export default function Home() {
           </motion.h1>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.45 }}>
             <p className="welcome-lead">
-              L'arbre de votre famille, ses générations, ses anniversaires. Entrez le code reçu pour l'ouvrir.
+              Tongasoa. Retrouvez vos proches, vos ancêtres et les dates à ne pas oublier.
             </p>
             <JoinForm />
           </motion.div>
