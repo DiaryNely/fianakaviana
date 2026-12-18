@@ -73,7 +73,7 @@ export default function DateField({ id, value, onChange, allowFuture = false, re
   function openPicker() {
     const el = picker.current
     if (!el) return
-    try { el.showPicker() } catch { el.focus(); el.click() }
+    try { el.showPicker?.() } catch { /* le toucher natif s'en charge */ }
   }
 
   return (
@@ -95,17 +95,18 @@ export default function DateField({ id, value, onChange, allowFuture = false, re
           onChange={onInput}
           onBlur={() => setTouched(true)}
         />
-        <button type="button" className="input-toggle" aria-label="Choisir dans le calendrier" onClick={openPicker}>
+        <span className="input-toggle date-icon" aria-hidden="true">
           <Icon name="calendar" size={21} />
-        </button>
+        </span>
+        {/* vrai champ date posé, invisible, sur l'icône : le toucher l'atteint directement (obligatoire sur mobile) */}
         <input
           ref={picker}
           type="date"
           className="date-native"
-          tabIndex={-1}
-          aria-hidden="true"
+          aria-label="Choisir dans le calendrier"
           value={value || ''}
           max={allowFuture ? undefined : todayISO()}
+          onClick={openPicker}
           onChange={(e) => { setText(isoToText(e.target.value)); onChange(e.target.value) }}
         />
       </div>

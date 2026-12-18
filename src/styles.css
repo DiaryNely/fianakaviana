@@ -1233,10 +1233,30 @@ input:focus-visible + .switch { outline: 3px solid var(--saffron); outline-offse
 .icon-btn:disabled { opacity: 0.6; cursor: progress; }
 
 /* champ date saisi au clavier : le sélecteur natif est caché, déclenché par l'icône calendrier */
-.date-native { position: absolute; right: 6px; bottom: 0; width: 44px; height: 44px; opacity: 0; pointer-events: none; }
+.date-native { position: absolute; top: 50%; right: 6px; width: 44px; height: 44px; transform: translateY(-50%); opacity: 0; cursor: pointer; font-size: 16px; }
+.date-icon { pointer-events: none; }
 .hint-error { color: var(--danger); font-weight: 600; }
 .input[aria-invalid='true'] { border-color: var(--danger); }
 
 /* page dont le pied (lien Administration) reste collé en bas de l'écran, même quand le contenu est court */
 .screen-flex { display: flex; flex-direction: column; }
 .page-foot { margin-top: auto; padding-top: 36px; display: flex; justify-content: center; }
+
+/* photo agrandie en modale */
+.avatar.zoomable, .pcard-photo[data-zoom] { cursor: zoom-in; }
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 56px 16px 24px;
+  background: rgba(14, 9, 36, 0.88);
+  cursor: zoom-out;
+}
+.photo-viewer img { max-width: 100%; max-height: calc(100dvh - 140px); object-fit: contain; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); cursor: default; }
+.photo-viewer-close { position: absolute; top: 12px; right: 12px; color: #fff; background: rgba(255, 255, 255, 0.14); }
+.photo-viewer-name { color: #fff; font-weight: 600; }

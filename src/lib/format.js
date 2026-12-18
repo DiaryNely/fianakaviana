@@ -28,10 +28,13 @@ export function initials(person) {
   return `${(person.prenom || '')[0] || ''}${(person.nom || '')[0] || ''}`.toUpperCase()
 }
 
+/** Décédé(e) : indiqué explicitement, ou déduit d'une date de décès. La date reste facultative. */
+export const isDeceased = (person) => Boolean(person && (person.decede || person.dateDeces))
+
 export function lifespan(person) {
   const b = person.dateNaissance ? new Date(person.dateNaissance).getFullYear() : '?'
-  if (!person.dateDeces) return `${b}`
-  return `${b}-${new Date(person.dateDeces).getFullYear()}`
+  if (!isDeceased(person)) return `${b}`
+  return `${b}-${person.dateDeces ? new Date(person.dateDeces).getFullYear() : '?'}`
 }
 
 export function formatDateCompact(iso) {

@@ -7,6 +7,7 @@ import EventsPage from './pages/EventsPage'
 import StatsPage from './pages/StatsPage'
 import AdminPage from './admin/AdminPage'
 import UpdatePrompt from './components/UpdatePrompt'
+import { PhotoViewerHost } from './components/PhotoViewer'
 import { ToastHost } from './components/Toast'
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <ToastHost />
+        <PhotoViewerHost />
         <UpdatePrompt />
       </BrowserRouter>
     </MotionConfig>
