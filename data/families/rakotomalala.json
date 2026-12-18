@@ -1,6 +1,6 @@
 {
   "id": "rakotomalala",
-  "nom": "Famille Rakotomalala",
+  "nom": "Rakotomalala",
   "description": "Quatre générations originaires d'Antananarivo.",
   "createdAt": "2026-07-11T08:00:00.000Z",
   "persons": [
@@ -16,7 +16,9 @@
       "adresse": "Ambohimanarina, Antananarivo",
       "pereId": null,
       "mereId": null,
-      "conjointIds": ["r2"]
+      "conjointIds": [
+        "r2"
+      ]
     },
     {
       "id": "r2",
@@ -30,7 +32,9 @@
       "adresse": "Ambohimanarina, Antananarivo",
       "pereId": null,
       "mereId": null,
-      "conjointIds": ["r1"]
+      "conjointIds": [
+        "r1"
+      ]
     },
     {
       "id": "r3",
@@ -44,7 +48,9 @@
       "adresse": "Isoraka, Antananarivo",
       "pereId": "r1",
       "mereId": "r2",
-      "conjointIds": ["r4"]
+      "conjointIds": [
+        "r4"
+      ]
     },
     {
       "id": "r4",
@@ -58,7 +64,9 @@
       "adresse": "Isoraka, Antananarivo",
       "pereId": null,
       "mereId": null,
-      "conjointIds": ["r3"]
+      "conjointIds": [
+        "r3"
+      ]
     },
     {
       "id": "r5",
@@ -72,7 +80,9 @@
       "adresse": "Ankadifotsy, Antananarivo",
       "pereId": "r1",
       "mereId": "r2",
-      "conjointIds": ["r6"]
+      "conjointIds": [
+        "r6"
+      ]
     },
     {
       "id": "r6",
@@ -86,7 +96,9 @@
       "adresse": "Ankadifotsy, Antananarivo",
       "pereId": null,
       "mereId": null,
-      "conjointIds": ["r5"]
+      "conjointIds": [
+        "r5"
+      ]
     },
     {
       "id": "r7",
@@ -100,7 +112,9 @@
       "adresse": "Toamasina",
       "pereId": "r1",
       "mereId": "r2",
-      "conjointIds": ["r13"]
+      "conjointIds": [
+        "r13"
+      ]
     },
     {
       "id": "r13",
@@ -114,7 +128,9 @@
       "adresse": "Toamasina",
       "pereId": null,
       "mereId": null,
-      "conjointIds": ["r7"]
+      "conjointIds": [
+        "r7"
+      ]
     },
     {
       "id": "r8",
@@ -128,7 +144,9 @@
       "adresse": "Ivandry, Antananarivo",
       "pereId": "r3",
       "mereId": "r4",
-      "conjointIds": ["r15"]
+      "conjointIds": [
+        "r15"
+      ]
     },
     {
       "id": "r9",
@@ -142,7 +160,9 @@
       "adresse": "Antsirabe",
       "pereId": "r3",
       "mereId": "r4",
-      "conjointIds": ["r18"]
+      "conjointIds": [
+        "r18"
+      ]
     },
     {
       "id": "r10",
@@ -212,7 +232,9 @@
       "adresse": "Ivandry, Antananarivo",
       "pereId": null,
       "mereId": null,
-      "conjointIds": ["r8"]
+      "conjointIds": [
+        "r8"
+      ]
     },
     {
       "id": "r16",
@@ -254,7 +276,9 @@
       "adresse": "Antsirabe",
       "pereId": null,
       "mereId": null,
-      "conjointIds": ["r9"]
+      "conjointIds": [
+        "r9"
+      ]
     },
     {
       "id": "r19",
@@ -270,5 +294,6 @@
       "mereId": "r9",
       "conjointIds": []
     }
-  ]
+  ],
+  "code": "QE5FWK"
 }

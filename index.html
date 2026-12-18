@@ -4,20 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#047857" />
+    <meta name="theme-color" content="#5a3a9e" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Généalogie" />
-    <title>Arbres généalogiques</title>
+    <meta name="apple-mobile-web-app-title" content="Fianakaviana" />
+    <title>Fianakaviana</title>
+    <meta name="description" content="Fianakaviana : parcourez l'arbre de votre famille, ses générations et ses anniversaires." />
   </head>
   <body>
-    <div id="app">
+    <div id="root">
       <style>
-        .boot{position:fixed;inset:0;display:grid;place-items:center;background:#fafafa}
-        .boot path{fill:none;stroke:#047857;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:bd 1.6s ease-in-out infinite}
-        .boot g g{fill:#047857;animation:bp 1.6s ease-in-out infinite}
+        .boot{position:fixed;inset:0;display:grid;place-items:center;background:#f0edf8}
+        .boot path{fill:none;stroke:#e89400;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:bd 1.6s ease-in-out infinite}
+        .boot g g{fill:#5a3a9e;animation:bp 1.6s ease-in-out infinite}
         @keyframes bd{0%{stroke-dashoffset:1}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
         @keyframes bp{0%,100%{opacity:.25}35%,80%{opacity:1}}
       </style>
@@ -25,6 +26,6 @@
         <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><g transform="translate(0 3.5)"><path pathLength="1" d="M32 24V28Q32 31 29 31H19Q16 31 16 33V34"/><path pathLength="1" d="M32 28Q32 31 35 31H45Q48 31 48 33V34"/><g><circle cx="32" cy="11" r="3.8"/><path d="M25 21.5A7 6 0 0 1 39 21.5Z"/></g><g><circle cx="16" cy="40" r="3.8"/><path d="M9 50.5A7 6 0 0 1 23 50.5Z"/></g><g><circle cx="48" cy="40" r="3.8"/><path d="M41 50.5A7 6 0 0 1 55 50.5Z"/></g></g></svg>
       </div>
     </div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,29 +1,16 @@
-import { initializeApp, getApps, cert, applicationDefault } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import crypto from 'node:crypto'
 import { httpError } from '../errors.js'
+import { getAdminApp } from '../firebaseApp.js'
 
 /**
  * Stockage Firestore (production / Vercel).
- *   families/{fid}                 → { id, nom, description, createdAt }
+ *   families/{fid}                 → { id, nom, description, code, createdAt }
  *   families/{fid}/persons/{pid}   → une personne
  * Accès uniquement via le SDK admin : les règles Firestore interdisent tout accès client.
- *
- * Identifiants : FIREBASE_SERVICE_ACCOUNT (JSON ou JSON encodé en base64),
- * sinon identifiants par défaut de l'environnement (GOOGLE_APPLICATION_CREDENTIALS).
  */
-function credentials() {
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT
-  if (!raw) return applicationDefault()
-  const json = raw.trim().startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8')
-  return cert(JSON.parse(json))
-}
-
 export function createFirestoreStore() {
-  if (!getApps().length) {
-    initializeApp({ credential: credentials(), projectId: process.env.FIREBASE_PROJECT_ID || undefined })
-  }
-  const db = getFirestore()
+  const db = getFirestore(getAdminApp())
   const families = db.collection('families')
   const personsOf = (fid) => families.doc(fid).collection('persons')
 
@@ -50,6 +37,12 @@ export function createFirestoreStore() {
       return { ...doc.data(), persons: persons.docs.map((p) => p.data()) }
     },
 
+    async findByCode(code) {
+      if (!code) return null
+      const snap = await families.where('code', '==', code).limit(1).get()
+      return snap.empty ? null : snap.docs[0].data()
+    },
+
     async createFamily({ slug, nom, description }) {
       let id = slug
       for (;;) {
@@ -72,6 +65,7 @@ export function createFirestoreStore() {
         const update = {}
         if (patch.nom !== undefined) update.nom = patch.nom
         if (patch.description !== undefined) update.description = patch.description
+        if (patch.code !== undefined) update.code = patch.code
         t.update(ref, update)
         return { ...doc.data(), ...update }
       })

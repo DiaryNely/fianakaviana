@@ -1,6 +1,6 @@
 // Service worker : coquille de l'app hors ligne ; les données (/api) passent toujours par le réseau,
 // avec repli sur la dernière réponse en lecture pour consulter un arbre déjà visité sans connexion.
-const VERSION = 'v2'
+const VERSION = 'v4'
 const SHELL = `genea-shell-${VERSION}`
 const DATA = `genea-data-${VERSION}`
 

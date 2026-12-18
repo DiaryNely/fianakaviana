@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
+import react from '@vitejs/plugin-react'
 
 // Le serveur JSON (server/index.js) est démarré avec Vite : un seul `npm run dev`.
 export default defineConfig({
   plugins: [
-    vue(),
+    react(),
     {
       name: 'json-api-server',
       async configureServer() {

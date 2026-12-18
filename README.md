@@ -1,12 +1,11 @@
-# Arbres généalogiques
+# Fianakaviana
 
-Application de visualisation et de gestion d'arbres généalogiques multi-familles.
-Chaque famille possède son propre arbre, ses personnes, ses relations et ses statistiques,
-le tout stocké **exclusivement dans des fichiers JSON** (aucune base de données).
+**Fianakaviana** (« famille » en malgache) : l'arbre de votre famille, ses générations et ses anniversaires.
+Application web progressive (PWA), pensée d'abord pour le téléphone.
 
-- **Frontend** : Vue 3 + Vite, JavaScript uniquement (pas de TypeScript).
-- **Backend** : Node.js natif (zéro dépendance), qui sert l'API REST et le frontend buildé.
-- **Stockage** : fichiers JSON dans `data/`, écrits de façon atomique et sérialisée.
+- **Frontend** : React 19 + React Router 7 + Motion, Vite, JavaScript (pas de TypeScript).
+- **Backend** : Node.js natif, qui sert l'API REST et le frontend buildé (ou fonction Vercel).
+- **Stockage** : fichiers JSON (`data/`) en local, Firestore en production.
 
 ---
 
@@ -21,86 +20,66 @@ L'application est disponible sur http://localhost:5173.
 
 | Commande | Rôle |
 |---|---|
-| `npm run dev` | Développement : Vite + API JSON démarrés ensemble (proxy `/api`) |
+| `npm run dev` | Développement : Vite + API démarrés ensemble (proxy `/api`) |
 | `npm run build` | Build de production dans `dist/` |
 | `npm run server` | Lance uniquement le serveur Node (API + `dist/` s'il existe) |
 | `npm start` | Build puis serveur : mode production complet |
+| `npm run create-admin -- <email> "<mot de passe>"` | Crée un compte administrateur Firebase |
 
-**Connexion administrateur par défaut** : `admin` / `admin123`
-(modifiable via les variables d'environnement `ADMIN_USER` et `ADMIN_PASS`).
+**Administration** : authentification **Firebase Authentication** (email + mot de passe), y compris en local.
+Les données restent dans des fichiers JSON en local (`.env.local` : `STORAGE_DRIVER=file`).
+Mise en place unique :
+
+1. Console Firebase → Authentication → **Commencer**, puis fournisseur **Email/Mot de passe** → Activer.
+2. `npm run create-admin -- vous@exemple.com "un mot de passe de 8 caractères ou plus"`
+3. Connexion sur `/admin` avec cet email. « Mot de passe oublié » envoie un email de réinitialisation.
 
 ---
 
-## Parcours utilisateur
+## Accès : chacun ne voit que ses familles
 
-### Deux rôles, deux accès
+Il n'y a pas de compte visiteur. Chaque famille possède un **code de partage** de 6 caractères
+(ex. `QE5 FWK`, sans 0/O ni 1/I/L pour éviter les erreurs de lecture).
 
-| Rôle | Accès | Ce qu'il voit |
-|---|---|---|
-| **Administrateur** | Se connecte sur `/` (page de login, seule entrée de l'app) | Liste des familles, dashboards, création/édition/suppression |
-| **Membre d'une famille (client)** | Reçoit de l'admin le lien `/famille/<id>/arbre` | Uniquement l'arbre et les événements de sa famille, en lecture seule |
+1. L'admin partage le lien `/f/<code>` ou dicte le code.
+2. Le visiteur ouvre le lien, ou entre le code sur l'accueil.
+3. La famille est mémorisée **sur son appareil** et apparaît dans « Mes familles ».
 
-Sur la page `/familles`, chaque carte de famille possède un bouton **« Copier le lien »**
-qui produit l'URL de consultation à transmettre aux membres.
+Le serveur ne liste jamais les familles aux visiteurs : la liste et l'accès par identifiant sont
+réservés à l'admin. Changer le code d'une famille invalide l'ancien lien.
 
 ### Routes
 
-| Route | Protection | Contenu |
+| Route | Accès | Contenu |
 |---|---|---|
-| `/` | publique | Connexion administrateur |
-| `/familles` | admin | Gestion des familles (création, lien de partage, suppression) |
-| `/famille/:id/arbre` | publique (via lien) | Arbre interactif ; outils d'édition visibles en mode admin |
-| `/famille/:id/evenements` | publique (via lien) | Anniversaires de naissance et de décès pour une date |
-| `/famille/:id/admin` | admin | Dashboard statistique de la famille |
+| `/` | public | « Mes familles » (mémorisées sur l'appareil) ou saisie du code |
+| `/f/:code` | public, par code | Arbre interactif ; outils d'ajout et d'édition en mode admin |
+| `/f/:code/anniversaires` | public, par code | Aujourd'hui, 60 prochains jours, date au choix |
+| `/f/:code/stats` | admin | Chiffres de la famille |
+| `/admin` | connexion | Gestion des familles : création, partage du code, renommage, suppression |
 
 ---
 
 ## Fonctionnalités
 
-### Arbre généalogique (cœur de l'application)
+### Arbre
+- Fiches typographiques (prénom, nom, années), connecteurs orthogonaux arrondis, unions en émeraude.
+- Déplacement au doigt, pinch-to-zoom, molette ; ouverture à un zoom lisible sur téléphone.
+- Recherche flottante (insensible aux accents) ; filtres branche, ancêtres, descendants.
+- Fiche de la personne : feuille glissante sur téléphone (fermeture au glisser), panneau latéral sur bureau.
+- Impression sur A4 paysage (bureau).
 
-- Rendu type **outil de diagramme** (inspiration draw.io) : cartes-personnes reliées par des
-  connecteurs orthogonaux à coins arrondis avec points d'ancrage. Filiation en gris,
-  unions en vert émeraude.
-- **Navigation libre** : pan à la souris ou au doigt, zoom molette, **pinch-to-zoom tactile**,
-  boutons zoom +/-/ajuster.
-- **Carte personne** : photo (ou initiales) pleine hauteur, liseré de genre, nom,
-  date de naissance, date de décès ou âge. `-` pour les données inconnues.
-- **Panneau de détails** au clic : identité complète, coordonnées, statut vivant/décédé
-  calculé automatiquement, et proches cliquables (parents, conjoints, enfants) avec photos.
-  Sur mobile, le panneau devient un bottom-sheet.
-- **Filtres** depuis une personne : descendants seuls, ancêtres seuls (pedigree),
-  branche familiale complète, recentrage, retour à l'arbre complet.
-- **Recherche** par nom/prénom (insensible aux accents) avec autocomplétion ;
-  si la personne est hors du filtre actif, l'arbre complet est restauré et centré sur elle.
-- **Impression** : imprime exactement l'arbre affiché (famille, personne, filtre actifs),
-  mis à l'échelle sur A4 paysage, sans interface.
+### Administration
+- **Ajout rapide** depuis une personne : enfant, conjoint(e) ou parent, déjà relié.
+  Le second parent est proposé automatiquement ; « Ajouter et continuer » enchaîne les enfants.
+- Formulaire complet : photo (redimensionnée à 256 px), coordonnées, toutes les relations.
+- Partage natif du lien (`navigator.share`) ou copie, nouveau code, renommage, suppression.
 
-### Mode administrateur (même interface d'arbre)
-
-Le principe : **client = consultation, admin = la même page avec l'édition activée**.
-Aucune page de gestion séparée.
-
-- Ajout, modification, suppression de personnes (formulaire en 3 sections :
-  identité + photo, coordonnées, relations).
-- Sélecteurs de relations modernes : recherche avec autocomplétion, sélection en puces
-  avec avatars (père, mère, conjoints, enfants).
-- Raccourcis depuis le panneau de détails : ajouter un enfant, un conjoint, des parents
-  (formulaire prérempli).
-- Photos redimensionnées côté client (max 256 px) et stockées en base64 dans le JSON.
-
-### Dashboard par famille (admin)
-
-Statistiques **calculées dynamiquement** depuis le JSON, jamais stockées :
-personnes totales / vivantes / décédées, hommes / femmes, générations, relations
-(unions + filiations), anniversaires du jour et à venir (30 jours), anniversaires
-de décès à venir, doyen(ne), âge moyen.
-
-### Événements familiaux
-
-Pour une date donnée (aujourd'hui par défaut) : anniversaires de naissance
-(avec âge atteint si vivant) et anniversaires de décès (années écoulées),
-toujours pour la famille sélectionnée.
+### PWA
+- Installable, coquille disponible hors ligne, dernière version des familles consultées en cache.
+- **Fenêtre de mise à jour** : la nouvelle version ne s'active que si l'utilisateur l'accepte.
+- Loader de marque (une famille qui se dessine), écran de démarrage, animations au ressort,
+  `prefers-reduced-motion` respecté.
 
 ---
 
@@ -108,7 +87,7 @@ toujours pour la famille sélectionnée.
 
 ```
 data/
-├── families.json            # index : [{ id, nom, description, createdAt }]
+├── families.json            # index : [{ id, nom, description, code, createdAt }]
 └── families/
     ├── rakotomalala.json    # une famille = un fichier indépendant
     └── durand.json
@@ -153,63 +132,36 @@ Principes :
 
 ## API REST
 
-Toutes les routes de modification exigent `Authorization: Bearer <token>`.
+Les routes marquées admin exigent `Authorization: Bearer <jeton d'identité Firebase>` d'un compte portant la revendication `admin`.
 
-| Méthode | Route | Rôle |
-|---|---|---|
-| POST | `/api/login` | Connexion admin, retourne un token de session |
-| POST | `/api/logout` | Invalidation du token |
-| GET | `/api/families` | Liste des familles (+ nombre de membres) |
-| POST | `/api/families` | Créer une famille (admin) |
-| GET | `/api/families/:fid` | Famille complète avec ses personnes |
-| PUT / DELETE | `/api/families/:fid` | Modifier / supprimer une famille (admin) |
-| POST | `/api/families/:fid/persons` | Ajouter une personne (admin) |
-| PUT | `/api/families/:fid/persons/:pid` | Modifier une personne et ses relations (admin) |
-| DELETE | `/api/families/:fid/persons/:pid` | Supprimer une personne (admin) |
+| Méthode | Route | Accès | Rôle |
+|---|---|---|---|
+| GET | `/api/session` | admin | Vérifie le jeton Firebase et le droit `admin` |
+| GET | `/api/share/:code` | public | Famille complète par son code |
+| GET / POST | `/api/families` | admin | Liste (avec codes) / création |
+| GET / PUT / DELETE | `/api/families/:fid` | admin | Lecture / renommage / suppression |
+| POST | `/api/families/:fid/code` | admin | Nouveau code de partage |
+| POST | `/api/families/:fid/persons` | admin | Ajouter une personne (accepte `childrenIds`) |
+| PUT / DELETE | `/api/families/:fid/persons/:pid` | admin | Modifier / supprimer une personne |
 
 ---
 
 ## Structure du code
 
 ```
-server/index.js              # Serveur HTTP Node natif : API + statique + validation
-data/                        # Base de données 100 % JSON
+server/                  API Node : auth, validation généalogique, stockage file/Firestore
+api/[...path].js         Même API en fonction Vercel
 src/
-├── main.js / App.vue        # Bootstrap Vue + layout
-├── router/index.js          # Routes et guard admin
-├── stores/appStore.js       # Store réactif (familles, session, CRUD)
-├── services/api.js          # Client fetch de l'API
-├── utils/
-│   ├── genealogy.js         # Cœur métier : construction d'arbre, layouts
-│   │                        # (forêt de couples, pedigree, branche), filtres,
-│   │                        # statistiques, événements, recherche
-│   └── format.js            # Dates, noms, âges
-├── components/
-│   ├── TreeCanvas.vue       # Canvas zoom/pan/pinch + rendu SVG des connecteurs
-│   ├── PersonNode.vue       # Carte personne du diagramme
-│   ├── PersonDetails.vue    # Panneau de détails et actions
-│   ├── PersonForm.vue       # Formulaire admin (3 sections)
-│   ├── PersonPicker.vue     # Sélecteur de personnes (chips + autocomplétion)
-│   ├── SearchBar.vue        # Recherche globale de l'arbre
-│   ├── NavBar.vue           # Navigation adaptée au rôle
-│   ├── AppModal.vue         # Modale accessible (Échap, overlay, focus)
-│   └── AppIcon.vue          # Icônes SVG internes (stroke 1.75)
-├── views/
-│   ├── LoginView.vue        # / : connexion admin
-│   ├── HomeView.vue         # /familles : gestion + lien de partage
-│   ├── TreeView.vue         # Arbre (consultation + administration)
-│   ├── EventsView.vue       # Événements par date
-│   └── DashboardView.vue    # Statistiques par famille
-└── style.css                # Design system « Atelier »
-design-system/               # MASTER.md : source de vérité du design
+├── main.jsx, App.jsx    Routes, toasts, fenêtre de mise à jour
+├── styles.css           Design system, mobile d'abord
+├── lib/                 genealogy.js (layouts, stats, événements), api, session, pwa,
+│                        myFamilies (mémoire de l'appareil), useFamily (chargement par code)
+├── components/          TreeCanvas, PersonCard, PersonProfile, Sheet, Loader, TabBar,
+│                        SearchPerson, PersonPicker, Segmented, JoinForm, UpdatePrompt, Toast
+├── pages/               Home, FamilyLayout, TreePage, EventsPage, StatsPage
+└── admin/               AdminPage, Login, AdminFamilies, QuickAdd, PersonForm
+design-system/           MASTER.md : règles de design
 ```
-
-### Design system « Atelier »
-
-Langage d'outil de diagramme : typographie **Geist** (données en **Geist Mono**),
-neutres zinc, accent unique émeraude, rayon 8 px, grille de points sur le canvas.
-Détails et interdits dans [design-system/arbre-genealogique/MASTER.md](design-system/arbre-genealogique/MASTER.md).
-Responsive mobile / tablette / desktop, `prefers-reduced-motion` respecté, contrastes AA.
 
 ---
 
@@ -230,7 +182,7 @@ Variables d'environnement :
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `PORT` | `3210` | Port d'écoute |
-| `ADMIN_USER` / `ADMIN_PASS` | `admin` / `admin123` | Identifiants admin (à changer en production) |
+| `FIREBASE_SERVICE_ACCOUNT` | | Clé de service (JSON ou base64) : vérification des admins et Firestore |
 | `DATA_DIR` | `./data` | Emplacement des JSON ; pointer vers un disque persistant en production |
 
 Au premier démarrage sur un `DATA_DIR` vide, le serveur y copie les données seed du dépôt.
@@ -253,9 +205,10 @@ uniquement via l'API (SDK admin) : `firestore.rules` interdit tout accès direct
    `FIREBASE_SERVICE_ACCOUNT="$(cat cle.json)" npm run migrate:firestore`
 3. Publier les règles : `npx -y firebase-tools@latest deploy --only firestore:rules`
 4. Variables d'environnement Vercel : `STORAGE_DRIVER=firestore`, `FIREBASE_SERVICE_ACCOUNT` (JSON de la clé),
-   `NODE_ENV=production`, `ADMIN_USER`, `ADMIN_PASS_HASH` (`npm run hash-password -- "<mot de passe>"`),
-   `SESSION_SECRET` (généré par la même commande).
+   `NODE_ENV=production`, `FIREBASE_PROJECT_ID`. Les comptes admin sont gérés dans Firebase Authentication
+   (`npm run create-admin`), il n'y a plus de mot de passe à placer dans l'environnement.
 5. Importer le dépôt dans Vercel (build `npm run build`, configuré dans `vercel.json`).
 
-Limites en serverless : la limitation des tentatives de connexion et la révocation de jeton sont
-par instance (non partagées). Les jetons expirent de toute façon après 8 h.
+Sécurité de la connexion : le blocage des essais répétés, le hachage des mots de passe et la réinitialisation
+sont assurés par Firebase Authentication. Les jetons d'identité durent 1 h et sont renouvelés automatiquement ;
+retirer le droit `admin` d'un compte prend effet au plus tard à l'expiration de son jeton.

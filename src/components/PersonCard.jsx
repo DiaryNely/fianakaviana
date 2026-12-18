@@ -1,0 +1,42 @@
+import { memo } from 'react'
+import { fullName, initials } from '../lib/format'
+import { ageOf } from '../lib/genealogy'
+
+const year = (iso) => (iso ? iso.slice(0, 4) : '')
+
+/** Fiche d'une personne dans l'arbre : prénom, nom, années. */
+function PersonCard({ person, x, y, selected, onSelect }) {
+  const died = year(person.dateDeces)
+  const born = year(person.dateNaissance)
+  const years = died ? `${born || '?'} – ${died}` : born || '?'
+  const age = person.dateDeces ? null : ageOf(person)
+
+  return (
+    <button
+      type="button"
+      className={`pcard g-${person.genre} ${person.dateDeces ? 'gone' : ''} ${selected ? 'selected' : ''}`}
+      style={{ left: x, top: y }}
+      aria-label={`Voir ${fullName(person)}`}
+      aria-pressed={selected}
+      data-person={person.id}
+      onClick={() => onSelect(person.id)}
+    >
+      <span className="pcard-photo">
+        {person.photo ? <img src={person.photo} alt="" draggable="false" /> : initials(person)}
+      </span>
+      <span className="pcard-body">
+        <span className="pcard-first">
+          <span>{person.prenom}</span>
+          {person.dateDeces && <span className="pcard-dagger" aria-label="Décédé(e)">†</span>}
+        </span>
+        <span className="pcard-last">{person.nom}</span>
+        <span className="pcard-life">
+          <span className="mono">{years}</span>
+          {age !== null && <span>{age} ans</span>}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+export default memo(PersonCard)

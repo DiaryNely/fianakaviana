@@ -72,6 +72,11 @@ export function createFileStore({ dataDir, seedDir }) {
 
     getFamily: (fid) => readFamily(fid),
 
+    async findByCode(code) {
+      if (!code) return null
+      return (await readIndex()).find((f) => f.code === code) || null
+    },
+
     createFamily({ slug, nom, description }) {
       return withFileLock(indexFile, async () => {
         const index = await readIndex()
@@ -92,9 +97,11 @@ export function createFileStore({ dataDir, seedDir }) {
         if (!meta) throw httpError(404, 'Famille introuvable')
         if (patch.nom !== undefined) meta.nom = patch.nom
         if (patch.description !== undefined) meta.description = patch.description
+        if (patch.code !== undefined) meta.code = patch.code
         const fam = await readFamily(fid)
         fam.nom = meta.nom
         fam.description = meta.description
+        fam.code = meta.code
         await writeJsonAtomic(familyFile(fid), fam)
         await writeJsonAtomic(indexFile, index)
         return meta

@@ -5,94 +5,20 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { httpError } from './errors.js'
 import { createFileStore } from './storage/file.js'
+import { requireAdmin } from './auth.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
+
+// .env.local (réglages de développement) prime sur .env ; l'environnement réel prime sur les deux
+for (const f of ['.env.local', '.env']) {
+  try { process.loadEnvFile(path.join(ROOT, f)) } catch { /* fichier absent */ }
+}
+
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data')
 const DIST_DIR = path.join(ROOT, 'dist')
 
-const IS_PROD = process.env.NODE_ENV === 'production'
-const ADMIN_USER = process.env.ADMIN_USER || 'admin'
-const DEFAULT_PASS = 'admin123'
-const ADMIN_PASS = process.env.ADMIN_PASS || DEFAULT_PASS
-const ADMIN_PASS_HASH = process.env.ADMIN_PASS_HASH || '' // format : scrypt$<sel hex>$<hash hex>
 const MAX_BODY = 6 * 1024 * 1024
-const SESSION_TTL_MS = (Number(process.env.SESSION_TTL_HOURS) || 8) * 3600 * 1000
-
-/* ------------------------------------------------------------------ */
-/* Authentification admin                                              */
-/* - jeton signé HMAC (sans état serveur → compatible serverless)      */
-/* - expiration, révocation à la déconnexion (au mieux)                */
-/* - mot de passe : hash scrypt recommandé (ADMIN_PASS_HASH)           */
-/* - limitation des tentatives de connexion par IP                     */
-/* ------------------------------------------------------------------ */
-
-if (IS_PROD && !ADMIN_PASS_HASH && ADMIN_PASS === DEFAULT_PASS) {
-  console.error('[sécurité] Refus de démarrer en production avec le mot de passe par défaut. Définissez ADMIN_PASS_HASH (npm run hash-password) ou ADMIN_PASS.')
-  process.exit(1)
-}
-let SESSION_SECRET = process.env.SESSION_SECRET
-if (!SESSION_SECRET) {
-  if (IS_PROD) console.warn('[sécurité] SESSION_SECRET absent : secret aléatoire, les sessions seront perdues à chaque redémarrage.')
-  SESSION_SECRET = crypto.randomBytes(32).toString('hex')
-}
-
-const revoked = new Map() // signature → expiration
-const b64 = (buf) => Buffer.from(buf).toString('base64url')
-const sign = (data) => crypto.createHmac('sha256', SESSION_SECRET).update(data).digest('base64url')
-const safeEqual = (a, b) => {
-  const ha = crypto.createHash('sha256').update(String(a)).digest()
-  const hb = crypto.createHash('sha256').update(String(b)).digest()
-  return crypto.timingSafeEqual(ha, hb)
-}
-
-function createToken() {
-  const payload = b64(JSON.stringify({ exp: Date.now() + SESSION_TTL_MS, n: crypto.randomBytes(8).toString('hex') }))
-  return `${payload}.${sign(payload)}`
-}
-
-function verifyToken(token) {
-  const [payload, sig] = String(token || '').split('.')
-  if (!payload || !sig || !safeEqual(sig, sign(payload))) return null
-  try {
-    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
-    if (!(data.exp > Date.now()) || revoked.has(sig)) return null
-    return { ...data, sig }
-  } catch { return null }
-}
-
-function checkPassword(candidate) {
-  if (ADMIN_PASS_HASH) {
-    const [algo, salt, hash] = ADMIN_PASS_HASH.split('$')
-    if (algo !== 'scrypt' || !salt || !hash) return false
-    const derived = crypto.scryptSync(String(candidate), Buffer.from(salt, 'hex'), 64)
-    const expected = Buffer.from(hash, 'hex')
-    return expected.length === derived.length && crypto.timingSafeEqual(derived, expected)
-  }
-  return safeEqual(candidate, ADMIN_PASS)
-}
-
-const MAX_ATTEMPTS = 5
-const LOCK_MS = 15 * 60 * 1000
-const attempts = new Map() // ip → { count, first }
-function clientIp(req) {
-  return (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'inconnue'
-}
-function assertNotLocked(ip) {
-  const a = attempts.get(ip)
-  if (!a) return
-  if (Date.now() - a.first > LOCK_MS) { attempts.delete(ip); return }
-  if (a.count >= MAX_ATTEMPTS) {
-    const e = httpError(429, 'Trop de tentatives. Réessayez dans quelques minutes.')
-    e.retryAfter = Math.ceil((a.first + LOCK_MS - Date.now()) / 1000)
-    throw e
-  }
-}
-function recordFailure(ip) {
-  const a = attempts.get(ip)
-  if (!a || Date.now() - a.first > LOCK_MS) attempts.set(ip, { count: 1, first: Date.now() })
-  else a.count++
-}
 
 /* ------------------------------------------------------------------ */
 /* Stockage : fichiers JSON (défaut) ou Firestore (STORAGE_DRIVER).    */
@@ -204,11 +130,34 @@ const slugify = (s) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'famille'
 
+/* Code de partage : 6 caractères sans ambiguïté de lecture (pas de 0/O, 1/I/L). */
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const newCode = () => Array.from(crypto.randomBytes(6), (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('')
+const normalizeCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+
+async function uniqueCode(store) {
+  for (;;) {
+    const code = newCode()
+    if (!(await store.findByCode(code))) return code
+  }
+}
+
+// Les familles créées avant les codes en reçoivent un à la première lecture admin.
+async function listFamiliesWithCodes() {
+  const store = await getStore()
+  const families = await store.listFamilies()
+  for (const f of families) {
+    if (!f.code) f.code = (await store.updateFamily(f.id, { code: await uniqueCode(store) })).code
+  }
+  return families
+}
+
 async function createFamily(body) {
   const nom = (body.nom || '').trim()
   if (!nom) throw httpError(400, 'Le nom de la famille est obligatoire')
   const store = await getStore()
-  return store.createFamily({ slug: slugify(nom), nom, description: String(body.description || '').trim() })
+  const meta = await store.createFamily({ slug: slugify(nom), nom, description: String(body.description || '').trim() })
+  return store.updateFamily(meta.id, { code: await uniqueCode(store) })
 }
 
 async function updateFamily(fid, body) {
@@ -282,9 +231,10 @@ const SECURITY_HEADERS = {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
-    "connect-src 'self'",
+    "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com",
     "manifest-src 'self'",
     "worker-src 'self'",
+    "frame-src https://fianakaviana-66607.firebaseapp.com",
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
@@ -296,11 +246,6 @@ function send(res, status, data, extra = {}) {
   const body = JSON.stringify(data)
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra })
   res.end(body)
-}
-
-function requireAdmin(req) {
-  const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '')
-  if (!verifyToken(token)) throw httpError(401, 'Session expirée ou authentification requise')
 }
 
 const MIME = {
@@ -337,47 +282,41 @@ async function route(req, res) {
 
   if (parts[0] !== 'api') return serveStatic(req, res)
 
-  if (parts[1] === 'login' && m === 'POST') {
-    const ip = clientIp(req)
-    assertNotLocked(ip)
-    const body = await readBody(req)
-    // les deux vérifications sont toujours exécutées (pas de fuite sur l'identifiant)
-    const okUser = safeEqual(body.username ?? '', ADMIN_USER)
-    const okPass = checkPassword(body.password ?? '')
-    if (!okUser || !okPass) {
-      recordFailure(ip)
-      await new Promise((r) => setTimeout(r, 400))
-      throw httpError(401, 'Identifiants incorrects')
-    }
-    attempts.delete(ip)
-    return send(res, 200, { token: createToken(), expiresIn: SESSION_TTL_MS })
-  }
-  if (parts[1] === 'logout' && m === 'POST') {
-    const session = verifyToken((req.headers.authorization || '').replace(/^Bearer\s+/i, ''))
-    if (session) revoked.set(session.sig, session.exp)
-    for (const [sig, exp] of revoked) if (exp < Date.now()) revoked.delete(sig)
-    return send(res, 200, { ok: true })
-  }
   if (parts[1] === 'session' && m === 'GET') {
-    requireAdmin(req)
-    return send(res, 200, { ok: true })
+    const admin = await requireAdmin(req)
+    return send(res, 200, { ok: true, email: admin.email || null })
+  }
+
+  // accès visiteur : une famille par son code de partage
+  if (parts[1] === 'share' && parts[2] && m === 'GET' && !parts[3]) {
+    const store = await getStore()
+    const meta = await store.findByCode(normalizeCode(parts[2]))
+    if (!meta) throw httpError(404, 'Aucune famille ne correspond à ce code')
+    return send(res, 200, await store.getFamily(meta.id))
   }
 
   if (parts[1] === 'families') {
     const fid = parts[2]
     const sub = parts[3]
 
-    if (!fid && m === 'GET') return send(res, 200, await (await getStore()).listFamilies())
-    if (!fid && m === 'POST') { requireAdmin(req); return send(res, 201, await createFamily(await readBody(req))) }
+    // la liste et l'accès par identifiant sont réservés à l'admin : les visiteurs passent par un code
+    if (!fid && m === 'GET') { await requireAdmin(req); return send(res, 200, await listFamiliesWithCodes()) }
+    if (!fid && m === 'POST') { await requireAdmin(req); return send(res, 201, await createFamily(await readBody(req))) }
 
     if (fid && !sub) {
-      if (m === 'GET') return send(res, 200, await (await getStore()).getFamily(fid))
-      if (m === 'PUT') { requireAdmin(req); return send(res, 200, await updateFamily(fid, await readBody(req))) }
-      if (m === 'DELETE') { requireAdmin(req); return send(res, 200, await (await getStore()).deleteFamily(fid)) }
+      if (m === 'GET') { await requireAdmin(req); return send(res, 200, await (await getStore()).getFamily(fid)) }
+      if (m === 'PUT') { await requireAdmin(req); return send(res, 200, await updateFamily(fid, await readBody(req))) }
+      if (m === 'DELETE') { await requireAdmin(req); return send(res, 200, await (await getStore()).deleteFamily(fid)) }
+    }
+
+    if (fid && sub === 'code' && m === 'POST') {
+      await requireAdmin(req)
+      const store = await getStore()
+      return send(res, 200, await store.updateFamily(fid, { code: await uniqueCode(store) }))
     }
 
     if (fid && sub === 'persons') {
-      requireAdmin(req)
+      await requireAdmin(req)
       const pid = parts[4]
       if (m === 'POST' && !pid) return send(res, 201, await savePerson(fid, null, await readBody(req)))
       if (m === 'PUT' && pid) return send(res, 200, await savePerson(fid, pid, await readBody(req)))
