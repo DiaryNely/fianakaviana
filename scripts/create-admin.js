@@ -10,8 +10,10 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 for (const f of ['.env.local', '.env']) { try { process.loadEnvFile(path.join(root, f)) } catch { /* absent */ } }
 
 const [email, password] = process.argv.slice(2)
-if (!email || !email.includes('@')) {
-  console.error('Usage : npm run create-admin -- email@exemple.com "mot de passe"')
+if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  console.error(email
+    ? `L'adresse « ${email} » n'est pas valide (il manque peut-être le point : nom@gmail.com).`
+    : 'Usage : npm run create-admin -- email@exemple.com "mot de passe"')
   process.exit(1)
 }
 if (!hasFirebaseCredentials()) {
@@ -19,20 +21,26 @@ if (!hasFirebaseCredentials()) {
   process.exit(1)
 }
 
-const auth = getAuth(getAdminApp())
-let user
 try {
-  user = await auth.getUserByEmail(email)
-  if (password) {
-    if (password.length < 8) { console.error('Le mot de passe doit faire 8 caractères minimum.'); process.exit(1) }
-    await auth.updateUser(user.uid, { password })
+  const auth = getAuth(getAdminApp())
+  let user
+  try {
+    user = await auth.getUserByEmail(email)
+    if (password) {
+      if (password.length < 8) { console.error('Le mot de passe doit faire 8 caractères minimum.'); process.exit(1) }
+      await auth.updateUser(user.uid, { password })
+    }
+    console.log(`Compte existant : ${email}`)
+  } catch (e) {
+    if (e.code !== 'auth/user-not-found') throw e
+    if (!password || password.length < 8) { console.error('Nouveau compte : indiquez un mot de passe de 8 caractères minimum.'); process.exit(1) }
+    user = await auth.createUser({ email, password, emailVerified: true })
+    console.log(`Compte créé : ${email}`)
   }
-  console.log(`Compte existant : ${email}`)
+  await auth.setCustomUserClaims(user.uid, { admin: true })
+  console.log('Droit administrateur accordé. Reconnectez-vous pour qu\'il soit pris en compte.')
 } catch (e) {
-  if (e.code !== 'auth/user-not-found') throw e
-  if (!password || password.length < 8) { console.error('Nouveau compte : indiquez un mot de passe de 8 caractères minimum.'); process.exit(1) }
-  user = await auth.createUser({ email, password, emailVerified: true })
-  console.log(`Compte créé : ${email}`)
+  // message court : la trace complète d'une erreur Firebase contient un jeton d'accès
+  console.error(`Échec (${e.code || 'erreur'}) : ${e.message}`)
+  process.exit(1)
 }
-await auth.setCustomUserClaims(user.uid, { admin: true })
-console.log('Droit administrateur accordé. Reconnectez-vous pour qu\'il soit pris en compte.')

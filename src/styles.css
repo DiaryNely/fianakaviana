@@ -590,7 +590,7 @@ input:focus-visible + .switch { outline: 3px solid var(--saffron); outline-offse
   touch-action: none;
   overflow: hidden;
 }
-.sheet.peek { max-height: 62dvh; }
+.sheet.peek { max-height: 62dvh; border-radius: 12px 12px 0 0; }
 .sheet-grip { flex: none; display: flex; justify-content: center; padding: 10px 0 4px; cursor: grab; }
 .sheet-grip::before { content: ''; width: 44px; height: 5px; border-radius: 3px; background: var(--line-strong); }
 .sheet-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 12px 8px 22px; }
@@ -802,34 +802,10 @@ input:focus-visible + .switch { outline: 3px solid var(--saffron); outline-offse
 /* Fiche personne                                                      */
 /* ------------------------------------------------------------------ */
 
-.profile-head {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  margin: 0 -22px 22px;
-  padding: 40px 22px 24px;
-  background: var(--jacaranda);
-  color: #fff;
-}
-.profile-head .avatar { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22); }
-.profile-first { font-size: 34px; letter-spacing: -0.05em; color: #fff; overflow-wrap: anywhere; }
-.profile-first .dagger { font-family: var(--font-body); font-size: 20px; font-weight: 600; color: rgba(255, 255, 255, 0.7); }
-.profile-last { font-size: 17px; font-weight: 500; color: rgba(255, 255, 255, 0.84); margin-top: 4px; }
-.profile-status {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--saffron);
-  color: var(--night);
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
 .facts { margin: 0; border-top: 2px solid var(--night); }
 .facts > div {
   display: grid;
-  grid-template-columns: 104px 1fr;
+  grid-template-columns: 96px 1fr;
   gap: 12px;
   padding: 13px 0;
   border-bottom: 1px solid var(--line);
@@ -841,7 +817,7 @@ input:focus-visible + .switch { outline: 3px solid var(--saffron); outline-offse
 
 .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .quick-add { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.quick-add .btn { flex-direction: column; gap: 6px; min-height: 76px; padding: 10px 4px; font-size: 13.5px; border-radius: 22px; }
+.quick-add .btn { flex-direction: column; gap: 6px; min-height: 76px; padding: 10px 4px; font-size: 13.5px; }
 
 /* ------------------------------------------------------------------ */
 /* Anniversaires                                                       */
@@ -1097,7 +1073,7 @@ input:focus-visible + .switch { outline: 3px solid var(--saffron); outline-offse
     bottom: 16px;
     width: 410px;
     max-height: none;
-    border-radius: 30px;
+    border-radius: 12px;
     box-shadow: 0 24px 70px rgba(26, 18, 64, 0.28);
     touch-action: auto;
   }
@@ -1145,3 +1121,93 @@ input:focus-visible + .switch { outline: 3px solid var(--saffron); outline-offse
   .tree-stage { position: relative; transform: none !important; zoom: var(--print-zoom, 1); }
   .pcard { box-shadow: none !important; border: 1px solid #c4bbe0; break-inside: avoid; }
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Fiche personne : angles francs, façon fiche d'identité              */
+/* Portrait rectangulaire cadré, filets, hiérarchie typographique.     */
+/* ------------------------------------------------------------------ */
+
+.sheet.peek .sheet-close,
+.sheet.side .sheet-close { width: 40px; height: 40px; border-radius: 6px; }
+
+.profile .btn { border-radius: 8px; }
+.profile .btn-sm { min-height: 44px; }
+
+.profile-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  margin: 0 -22px 0;
+  padding: 46px 22px 26px;
+  background: var(--jacaranda);
+  color: #fff;
+}
+.profile-head .avatar.portrait {
+  width: 88px;
+  height: 112px;
+  border-radius: 4px;
+  font-size: 34px;
+  box-shadow: 0 0 0 3px #fff;
+  margin: 3px;
+}
+.profile-id { min-width: 0; padding-bottom: 2px; }
+.profile-first { font-size: 36px; letter-spacing: -0.05em; line-height: 0.98; color: #fff; overflow-wrap: anywhere; }
+.profile-first .dagger { font-family: var(--font-body); font-size: 20px; font-weight: 600; color: rgba(255, 255, 255, 0.7); }
+.profile-last { margin-top: 6px; font-size: 17px; font-weight: 500; color: rgba(255, 255, 255, 0.86); }
+.profile-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #fff;
+}
+.profile-status .mark { flex: none; width: 9px; height: 9px; background: var(--saffron); transform: rotate(45deg); }
+.profile-status .mark.gone { background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75); }
+
+.profile .facts { margin-top: 0; border-top: 0; }
+.profile .facts > div { padding: 14px 0; }
+.profile .facts dt { font-size: 14px; }
+.profile .facts dd { font-size: 16px; }
+
+.p-section { margin-top: 30px; }
+.p-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 10px;
+  margin-bottom: 4px;
+  border-top: 2px solid var(--night);
+}
+.p-section-head h3 { font-size: 21px; letter-spacing: -0.04em; }
+.p-count { font-size: 13px; color: var(--muted); }
+
+.p-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  color: var(--night);
+  cursor: pointer;
+  transition: background-color 140ms ease, padding 160ms ease;
+}
+.p-row:hover { background: var(--brume); padding-left: 8px; padding-right: 8px; }
+.p-row .avatar.block { width: 40px; height: 40px; border-radius: 4px; font-size: 13.5px; }
+.p-name { min-width: 0; font-weight: 700; font-size: 16.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-years { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+.profile .actions-grid { margin-top: 10px; gap: 8px; }
+.profile .quick-add { margin-top: 10px; }
+.p-admin { display: grid; gap: 8px; margin-top: 16px; }
