@@ -2,12 +2,13 @@ import { useMemo } from 'react'
 import Icon from './Icon'
 import Avatar from './Avatar'
 import { fullName, formatDate, lifespan } from '../lib/format'
-import { indexById, childrenOf, parentsOf, ageOf } from '../lib/genealogy'
+import { indexById, childrenOf, parentsOf, ageOf, addressOf } from '../lib/genealogy'
 
 /** Fiche d'une personne : identité, état civil, proches, actions. */
 export default function PersonProfile({ person, persons, isAdmin, onGoto, onFilter, onRecenter, onQuickAdd, onEdit, onDelete }) {
   const byId = useMemo(() => indexById(persons), [persons])
   const parents = parentsOf(byId, person)
+  const adresse = addressOf(byId, person)
   const spouses = (person.conjointIds || []).map((id) => byId.get(id)).filter(Boolean)
   const children = childrenOf(persons, person.id).sort((a, b) => String(a.dateNaissance || '').localeCompare(String(b.dateNaissance || '')))
   const age = ageOf(person)
@@ -43,7 +44,7 @@ export default function PersonProfile({ person, persons, isAdmin, onGoto, onFilt
         {person.telephone && (
           <div><dt>Téléphone</dt><dd><a href={`tel:${person.telephone.replace(/\s/g, '')}`}>{person.telephone}</a></dd></div>
         )}
-        {person.adresse && <div><dt>Adresse</dt><dd>{person.adresse}</dd></div>}
+        {adresse.adresse && <div><dt>Adresse</dt><dd>{adresse.adresse}{adresse.heritee && <span className="hint"> (celle des parents)</span>}</dd></div>}
       </dl>
 
       {groups.map((g) => g.list.length > 0 && (

@@ -6,7 +6,7 @@ import PersonPicker from '../components/PersonPicker'
 import Icon from '../components/Icon'
 import { preparePhoto } from '../lib/photo'
 import { fullName } from '../lib/format'
-import { childrenOf } from '../lib/genealogy'
+import { addressOf, childrenOf, indexById } from '../lib/genealogy'
 
 const empty = {
   prenom: '', nom: '', genre: 'M', photo: null, dateNaissance: '', dateDeces: '',
@@ -45,6 +45,11 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
   const others = useMemo(() => persons.filter((p) => p.id !== person?.id), [persons, person])
   const men = useMemo(() => others.filter((p) => p.genre === 'M'), [others])
   const women = useMemo(() => others.filter((p) => p.genre === 'F'), [others])
+
+  const parentAddress = useMemo(() => {
+    const byId = indexById(persons)
+    return addressOf(byId, { id: '', pereId: form.pereId, mereId: form.mereId }).adresse
+  }, [persons, form.pereId, form.mereId])
 
   async function onPhoto(e) {
     const file = e.target.files?.[0]
@@ -137,7 +142,8 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
           </div>
           <div className="field">
             <label className="label" htmlFor="pf-adresse">Adresse</label>
-            <input id="pf-adresse" className="input" autoComplete="street-address" value={form.adresse} onChange={(e) => set({ adresse: e.target.value })} />
+            <input id="pf-adresse" className="input" autoComplete="street-address" value={form.adresse} placeholder={parentAddress ? `Adresse des parents : ${parentAddress}` : undefined} onChange={(e) => set({ adresse: e.target.value })} />
+            {parentAddress && <span className="hint">{form.adresse ? 'Adresse différente de celle des parents.' : 'Laissez vide pour reprendre l\'adresse des parents.'}</span>}
           </div>
         </div>
 

@@ -16,6 +16,22 @@ export function indexById(persons) {
   return new Map(persons.map((p) => [p.id, p]))
 }
 
+/**
+ * Adresse d'une personne. Un enfant reprend en priorité celle de ses parents (père puis mère,
+ * en remontant si besoin) ; s'il a saisi sa propre adresse, c'est elle qui est utilisée.
+ */
+export function addressOf(byId, person, depth = 0) {
+  if (!person) return { adresse: '', heritee: false }
+  if (person.adresse && person.adresse.trim()) return { adresse: person.adresse.trim(), heritee: false }
+  if (depth < 5) {
+    for (const id of [person.pereId, person.mereId]) {
+      const found = addressOf(byId, byId.get(id), depth + 1).adresse
+      if (found) return { adresse: found, heritee: true }
+    }
+  }
+  return { adresse: '', heritee: false }
+}
+
 export function childrenOf(persons, pid) {
   return persons.filter((c) => c.pereId === pid || c.mereId === pid)
 }
