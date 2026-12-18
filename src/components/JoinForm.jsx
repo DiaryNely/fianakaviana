@@ -52,7 +52,7 @@ export default function JoinForm({ autoFocus = false, onJoined }) {
       />
       {error
         ? <p id="code-error" className="hint" style={{ color: '#fff', background: 'var(--laterite)', padding: '8px 12px', borderRadius: 12, marginTop: 10 }} role="alert">{error}</p>
-        : <p id="code-help" className="hint" style={{ marginTop: 8 }}>Vous pouvez aussi coller le lien reçu.</p>}
+        : <p id="code-help" className="hint" style={{ marginTop: 8 }}></p>}
       <button className="btn btn-primary btn-block" type="submit" disabled={busy || code.length < 6}>
         {busy ? 'Ouverture…' : 'Ouvrir la famille'}
       </button>
