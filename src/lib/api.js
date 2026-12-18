@@ -44,6 +44,8 @@ export const api = {
   deleteFamily: (fid) => request('DELETE', `/api/families/${fid}`),
   newCode: (fid) => request('POST', `/api/families/${fid}/code`),
 
+  personPhoto: (path) => request('GET', path),
+
   createPerson: (fid, payload) => request('POST', `/api/families/${fid}/persons`, payload),
   updatePerson: (fid, pid, payload) => request('PUT', `/api/families/${fid}/persons/${pid}`, payload),
   deletePerson: (fid, pid) => request('DELETE', `/api/families/${fid}/persons/${pid}`)

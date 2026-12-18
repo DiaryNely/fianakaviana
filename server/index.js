@@ -41,7 +41,15 @@ function getStore() {
 /* Cohérence généalogique                                              */
 /* ------------------------------------------------------------------ */
 
-function normalizePerson(input, id) {
+/** Retire la photo HD des listes (trop lourde) et indique où la récupérer à la demande. */
+function lite(p, fid, code) {
+  if (!p.photoHD) return p
+  const { photoHD, ...rest } = p // eslint-disable-line no-unused-vars
+  return { ...rest, hd: code ? `/api/share/${code}/photo/${p.id}` : `/api/families/${fid}/persons/${p.id}/photo` }
+}
+const liteFamily = (fam, code) => ({ ...fam, persons: fam.persons.map((p) => lite(p, fam.id, code)) })
+
+function normalizePerson(input, id, existing = null) {
   const str = (v) => (typeof v === 'string' ? v.trim() : '')
   const dateOrNull = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)
   const p = {
@@ -50,6 +58,7 @@ function normalizePerson(input, id) {
     prenom: str(input.prenom),
     genre: input.genre === 'F' ? 'F' : 'M',
     photo: typeof input.photo === 'string' && input.photo.startsWith('data:image/') ? input.photo : null,
+    photoHD: null,
     dateNaissance: dateOrNull(input.dateNaissance),
     dateDeces: dateOrNull(input.dateDeces),
     decede: Boolean(input.decede || dateOrNull(input.dateDeces)),
@@ -60,6 +69,13 @@ function normalizePerson(input, id) {
     conjointIds: Array.isArray(input.conjointIds) ? [...new Set(input.conjointIds.filter(Boolean))] : []
   }
   if (p.photo && p.photo.length > 700_000) throw httpError(400, 'Photo trop volumineuse')
+  // version haute définition : stockée à part, envoyée seulement si elle change
+  const hd = input.photoHD === undefined ? existing?.photoHD : input.photoHD
+  if (p.photo && typeof hd === 'string' && hd.startsWith('data:image/')) {
+    if (hd.length > 2_500_000) throw httpError(400, 'Photo trop volumineuse')
+    p.photoHD = hd
+  }
+  if (!p.photoHD) delete p.photoHD
   if (!p.nom || !p.prenom) throw httpError(400, 'Le nom et le prénom sont obligatoires')
   if (p.dateNaissance && p.dateDeces && p.dateDeces < p.dateNaissance) {
     throw httpError(400, 'La date de décès ne peut pas précéder la date de naissance')
@@ -176,12 +192,12 @@ async function savePerson(fid, pid, body) {
   return store.mutatePersons(fid, (persons) => {
     const id = pid || `p-${crypto.randomUUID().slice(0, 8)}`
     if (pid && !persons.some((p) => p.id === pid)) throw httpError(404, 'Personne introuvable')
-    const person = normalizePerson(body, id)
+    const person = normalizePerson(body, id, persons.find((p) => p.id === id))
     assertRelationsCoherentes(persons.filter((p) => p.id !== id), person)
     const next = pid ? persons.map((p) => (p.id === pid ? person : p)) : [...persons, person]
     syncConjoints(next, person)
     applyChildren(next, person, body.childrenIds)
-    return { persons: next, result: person }
+    return { persons: next, result: lite(person, fid) }
   })
 }
 
@@ -293,7 +309,15 @@ async function route(req, res) {
     const store = await getStore()
     const meta = await store.findByCode(normalizeCode(parts[2]))
     if (!meta) throw httpError(404, 'Aucune famille ne correspond à ce code')
-    return send(res, 200, await store.getFamily(meta.id))
+    return send(res, 200, liteFamily(await store.getFamily(meta.id), normalizeCode(parts[2])))
+  }
+
+  if (parts[1] === 'share' && parts[2] && parts[3] === 'photo' && parts[4] && m === 'GET') {
+    const store = await getStore()
+    const meta = await store.findByCode(normalizeCode(parts[2]))
+    if (!meta) throw httpError(404, 'Aucune famille ne correspond à ce code')
+    const person = (await store.getFamily(meta.id)).persons.find((p) => p.id === parts[4])
+    return send(res, 200, { photo: person?.photoHD || person?.photo || null })
   }
 
   if (parts[1] === 'families') {
@@ -305,7 +329,7 @@ async function route(req, res) {
     if (!fid && m === 'POST') { await requireAdmin(req); return send(res, 201, await createFamily(await readBody(req))) }
 
     if (fid && !sub) {
-      if (m === 'GET') { await requireAdmin(req); return send(res, 200, await (await getStore()).getFamily(fid)) }
+      if (m === 'GET') { await requireAdmin(req); return send(res, 200, liteFamily(await (await getStore()).getFamily(fid))) }
       if (m === 'PUT') { await requireAdmin(req); return send(res, 200, await updateFamily(fid, await readBody(req))) }
       if (m === 'DELETE') { await requireAdmin(req); return send(res, 200, await (await getStore()).deleteFamily(fid)) }
     }
@@ -319,6 +343,10 @@ async function route(req, res) {
     if (fid && sub === 'persons') {
       await requireAdmin(req)
       const pid = parts[4]
+      if (m === 'GET' && pid && parts[5] === 'photo') {
+        const person = (await (await getStore()).getFamily(fid)).persons.find((p) => p.id === pid)
+        return send(res, 200, { photo: person?.photoHD || person?.photo || null })
+      }
       if (m === 'POST' && !pid) return send(res, 201, await savePerson(fid, null, await readBody(req)))
       if (m === 'PUT' && pid) return send(res, 200, await savePerson(fid, pid, await readBody(req)))
       if (m === 'DELETE' && pid) return send(res, 200, await deletePerson(fid, pid))
