@@ -1233,7 +1233,8 @@ input:focus-visible + .switch { outline: 3px solid var(--saffron); outline-offse
 .icon-btn:disabled { opacity: 0.6; cursor: progress; }
 
 /* champ date saisi au clavier : le sélecteur natif est caché, déclenché par l'icône calendrier */
-.date-native { position: absolute; right: 6px; bottom: 0; width: 44px; height: 44px; opacity: 0; pointer-events: none; }
+.date-native { position: absolute; top: 50%; right: 6px; width: 44px; height: 44px; transform: translateY(-50%); opacity: 0; cursor: pointer; font-size: 16px; }
+.date-icon { pointer-events: none; }
 .hint-error { color: var(--danger); font-weight: 600; }
 .input[aria-invalid='true'] { border-color: var(--danger); }
 
