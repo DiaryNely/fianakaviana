@@ -1,8 +1,9 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import Icon from './Icon'
 import { fullName } from '../lib/format'
+import { api } from '../lib/api'
 
 /* Un seul visionneuse pour toute l'appli : openPhoto(person) l'ouvre de n'importe où. */
 let current = null
@@ -15,6 +16,16 @@ const close = () => emit(null)
 /** Affiche la photo en grand dans une modale (fond sombre, clic ou Échap pour fermer). */
 export function PhotoViewerHost() {
   const person = useSyncExternalStore((cb) => { listeners.add(cb); return () => listeners.delete(cb) }, () => current)
+
+  // la miniature s'affiche tout de suite, la version haute définition la remplace dès qu'elle arrive
+  const [hd, setHd] = useState(null)
+  useEffect(() => {
+    setHd(null)
+    if (!person?.hd) return
+    let live = true
+    api.personPhoto(person.hd).then((r) => { if (live && r.photo) setHd(r.photo) }).catch(() => {})
+    return () => { live = false }
+  }, [person])
 
   useEffect(() => {
     if (!person) return
@@ -41,7 +52,7 @@ export function PhotoViewerHost() {
             <Icon name="x" size={24} />
           </button>
           <motion.img
-            src={person.photo}
+            src={hd || person.photo}
             alt={fullName(person)}
             initial={{ scale: 0.92 }}
             animate={{ scale: 1 }}

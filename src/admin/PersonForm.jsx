@@ -4,7 +4,7 @@ import Segmented from '../components/Segmented'
 import DateField from '../components/DateField'
 import PersonPicker from '../components/PersonPicker'
 import Icon from '../components/Icon'
-import { resizePhoto } from '../lib/photo'
+import { preparePhoto } from '../lib/photo'
 import { fullName } from '../lib/format'
 import { childrenOf } from '../lib/genealogy'
 
@@ -50,7 +50,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    try { set({ photo: await resizePhoto(file) }) } catch (err) { setError(err.message) }
+    try { set(await preparePhoto(file)) } catch (err) { setError(err.message) }
   }
 
   async function submit(e) {
@@ -97,7 +97,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
               <Icon name="camera" size={18} /> {form.photo ? 'Changer la photo' : 'Ajouter une photo'}
               <input type="file" accept="image/*" className="visually-hidden" onChange={onPhoto} />
             </label>
-            {form.photo && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ photo: null })}>Retirer la photo</button>}
+            {form.photo && <button type="button" className="btn btn-ghost btn-sm" onClick={() => set({ photo: null, photoHD: null })}>Retirer la photo</button>}
           </div>
         </div>
 
