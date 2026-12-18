@@ -13,7 +13,7 @@
       </header>
 
       <div v-if="store.state.error" class="alert alert-danger" role="alert">{{ store.state.error }}</div>
-      <div v-if="store.state.loading && !persons.length" class="spinner" role="status" aria-label="Chargement" />
+      <TreeLoader v-if="store.state.loading && !persons.length" />
 
       <div v-else class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr))">
         <section class="card">
@@ -60,6 +60,7 @@
 </template>
 
 <script setup>
+import TreeLoader from '../components/TreeLoader.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'

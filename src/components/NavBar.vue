@@ -24,6 +24,10 @@
         {{ store.state.family.nom }}
       </span>
 
+      <button v-if="pwa.canInstall" class="btn btn-ghost btn-sm" type="button" @click="installApp">
+        <AppIcon name="plus" /> Installer
+      </button>
+
       <template v-if="store.state.isAdmin">
         <RouterLink class="nav-link" to="/familles">
           <AppIcon name="home" :size="16" /> Familles
@@ -41,6 +45,7 @@ import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import AppIcon from './AppIcon.vue'
 import { useAppStore } from '../stores/appStore'
+import { pwa, installApp } from '../pwa'
 
 const store = useAppStore()
 const router = useRouter()

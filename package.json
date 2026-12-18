@@ -8,9 +8,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "server": "node server/index.js",
-    "start": "npm run build && node server/index.js"
+    "start": "npm run build && node server/index.js",
+    "hash-password": "node scripts/hash-password.js",
+    "migrate:firestore": "node scripts/migrate-to-firestore.js"
   },
   "dependencies": {
+    "firebase-admin": "^14.7.0",
     "vue": "^3.5.39",
     "vue-router": "^4.5.0"
   },

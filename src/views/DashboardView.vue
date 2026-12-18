@@ -15,7 +15,7 @@
       </header>
 
       <div v-if="store.state.error" class="alert alert-danger" role="alert">{{ store.state.error }}</div>
-      <div v-if="store.state.loading && !persons.length" class="spinner" role="status" aria-label="Chargement" />
+      <TreeLoader v-if="store.state.loading && !persons.length" />
 
       <template v-else>
         <div class="stat-grid" style="margin-bottom: 24px">
@@ -109,6 +109,7 @@
 </template>
 
 <script setup>
+import TreeLoader from '../components/TreeLoader.vue'
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'

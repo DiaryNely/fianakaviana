@@ -238,3 +238,24 @@ Au premier démarrage sur un `DATA_DIR` vide, le serveur y copie les données se
 > **Attention** : sur un hébergeur à système de fichiers éphémère (Render sans disque),
 > les modifications sont perdues à chaque redéploiement. Monter un disque persistant
 > et définir `DATA_DIR` en conséquence.
+
+
+---
+
+## Production : Vercel + Firestore
+
+Le stockage est interchangeable (`STORAGE_DRIVER=file|firestore`). En local, les fichiers JSON suffisent.
+Sur Vercel, les données sont dans **Firestore** (projet Firebase `fianakaviana-66607`), accessibles
+uniquement via l'API (SDK admin) : `firestore.rules` interdit tout accès direct depuis un navigateur.
+
+1. Console Firebase → Paramètres du projet → Comptes de service → **Générer une clé privée** (ne jamais la committer).
+2. Migrer les données existantes :
+   `FIREBASE_SERVICE_ACCOUNT="$(cat cle.json)" npm run migrate:firestore`
+3. Publier les règles : `npx -y firebase-tools@latest deploy --only firestore:rules`
+4. Variables d'environnement Vercel : `STORAGE_DRIVER=firestore`, `FIREBASE_SERVICE_ACCOUNT` (JSON de la clé),
+   `NODE_ENV=production`, `ADMIN_USER`, `ADMIN_PASS_HASH` (`npm run hash-password -- "<mot de passe>"`),
+   `SESSION_SECRET` (généré par la même commande).
+5. Importer le dépôt dans Vercel (build `npm run build`, configuré dans `vercel.json`).
+
+Limites en serverless : la limitation des tentatives de connexion et la révocation de jeton sont
+par instance (non partagées). Les jetons expirent de toute façon après 8 h.

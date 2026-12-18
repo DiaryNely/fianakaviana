@@ -44,7 +44,7 @@
 
       <div class="tree-layout">
         <div class="tree-main">
-          <div v-if="store.state.loading && !persons.length" class="spinner" role="status" aria-label="Chargement" />
+          <TreeLoader v-if="store.state.loading && !persons.length" />
           <TreeCanvas
             v-else
             ref="canvas"
@@ -101,6 +101,7 @@
 </template>
 
 <script setup>
+import TreeLoader from '../components/TreeLoader.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'

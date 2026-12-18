@@ -1274,3 +1274,64 @@ textarea.input {
     break-inside: avoid;
   }
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Loader personnalisé (arbre qui se construit) + fenêtre de mise à jour */
+/* ------------------------------------------------------------------ */
+
+.tree-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) 0;
+  color: var(--color-muted-text);
+  font-size: 13px;
+}
+.tl-lines { stroke: var(--color-primary); }
+.tl-lines path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tl-draw 1.6s ease-in-out infinite;
+}
+.tl-node { fill: var(--color-primary); transform-box: fill-box; transform-origin: center; animation: tl-pop 1.6s ease-in-out infinite; }
+.tl-n2, .tl-n3 { animation-delay: 0.35s; }
+.tl-lines path { animation-delay: 0.15s; }
+
+@keyframes tl-draw {
+  0% { stroke-dashoffset: 1; }
+  45%, 80% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+@keyframes tl-pop {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  35%, 80% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-lines path { animation: none; stroke-dashoffset: 0; }
+  .tl-node { animation: none; }
+}
+
+.update-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 300;
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 12px 14px;
+  background: var(--color-ink);
+  color: #fff;
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  animation: modal-in 220ms ease-out both;
+}
+.update-prompt-text { flex: 1; font-size: 13.5px; line-height: 1.35; }
+.update-prompt-text strong { display: block; font-weight: 600; }
+.update-prompt-actions { display: flex; gap: 6px; }
+.update-prompt .btn-ghost { color: #d4d4d8; }
+.update-prompt .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }

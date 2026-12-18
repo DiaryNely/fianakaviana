@@ -12,7 +12,7 @@
       </header>
 
       <div v-if="store.state.error" class="alert alert-danger" role="alert">{{ store.state.error }}</div>
-      <div v-if="store.state.loading && !store.state.families.length" class="spinner" role="status" aria-label="Chargement" />
+      <TreeLoader v-if="store.state.loading && !store.state.families.length" />
 
       <div class="grid-cards">
         <article v-for="f in store.state.families" :key="f.id" class="card card-hover">
@@ -89,6 +89,7 @@
 </template>
 
 <script setup>
+import TreeLoader from '../components/TreeLoader.vue'
 import { ref, onMounted } from 'vue'
 import AppIcon from '../components/AppIcon.vue'
 import AppModal from '../components/AppModal.vue'

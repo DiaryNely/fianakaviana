@@ -81,6 +81,10 @@ async function removeFamily(fid) {
   await loadFamilies(true)
 }
 
+function expireSession() {
+  state.isAdmin = false
+}
+
 export function useAppStore() {
   return {
     state,
@@ -90,6 +94,7 @@ export function useAppStore() {
     refreshFamily,
     login,
     logout,
+    expireSession,
     savePerson,
     removePerson,
     saveFamily,

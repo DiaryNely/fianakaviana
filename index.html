@@ -3,11 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#047857" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Généalogie" />
     <title>Arbres généalogiques</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <style>
+        .boot{position:fixed;inset:0;display:grid;place-items:center;background:#fafafa}
+        .boot path{fill:none;stroke:#047857;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:bd 1.6s ease-in-out infinite}
+        .boot rect{fill:#047857;animation:bp 1.6s ease-in-out infinite}
+        @keyframes bd{0%{stroke-dashoffset:1}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+        @keyframes bp{0%,100%{opacity:.25}35%,80%{opacity:1}}
+      </style>
+      <div class="boot" role="status" aria-label="Chargement">
+        <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <path pathLength="1" d="M32 21V27Q32 32 27 32H23Q18 32 18 37V43"/>
+          <path pathLength="1" d="M32 27Q32 32 37 32H41Q46 32 46 37V43"/>
+          <rect x="25" y="11" width="14" height="10" rx="3"/><rect x="11" y="43" width="14" height="10" rx="3"/><rect x="39" y="43" width="14" height="10" rx="3"/>
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -18,6 +18,7 @@
         </p>
 
         <form @submit.prevent="submit">
+          <div v-if="route.query.expired && !error" class="alert alert-danger" role="alert">Votre session a expiré. Reconnectez-vous.</div>
           <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
           <div class="field">
             <label for="login-user">Identifiant <span class="required">*</span></label>
