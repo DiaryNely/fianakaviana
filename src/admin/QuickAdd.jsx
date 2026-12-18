@@ -51,6 +51,7 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
       nom: form.nom.trim(),
       genre: form.genre,
       dateNaissance: form.dateNaissance || null,
+      decede: form.deceased,
       dateDeces: form.deceased ? form.dateDeces || null : null,
       conjointIds: []
     }
@@ -161,7 +162,7 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
         </label>
         {form.deceased && (
           <div className="field">
-            <label className="label" htmlFor="qa-deces">Date de décès</label>
+            <label className="label" htmlFor="qa-deces">Date de décès <span className="hint">(facultatif)</span></label>
             <DateField key={formKey} id="qa-deces" value={form.dateDeces} onChange={(dateDeces) => set({ dateDeces })} />
           </div>
         )}

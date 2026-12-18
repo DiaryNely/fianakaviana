@@ -52,6 +52,7 @@ function normalizePerson(input, id) {
     photo: typeof input.photo === 'string' && input.photo.startsWith('data:image/') ? input.photo : null,
     dateNaissance: dateOrNull(input.dateNaissance),
     dateDeces: dateOrNull(input.dateDeces),
+    decede: Boolean(input.decede || dateOrNull(input.dateDeces)),
     telephone: str(input.telephone),
     adresse: str(input.adresse),
     pereId: input.pereId || null,

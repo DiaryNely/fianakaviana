@@ -12,7 +12,7 @@ export default function PersonProfile({ person, persons, isAdmin, onGoto, onFilt
   const children = childrenOf(persons, person.id).sort((a, b) => String(a.dateNaissance || '').localeCompare(String(b.dateNaissance || '')))
   const age = ageOf(person)
   const e = person.genre === 'F' ? 'e' : ''
-  const gone = Boolean(person.dateDeces)
+  const gone = Boolean(person.decede || person.dateDeces)
   const status = gone
     ? (age !== null ? `Décédé${e} à ${age} ans` : `Décédé${e}`)
     : (age !== null ? `${age} ans` : 'En vie')
@@ -39,7 +39,7 @@ export default function PersonProfile({ person, persons, isAdmin, onGoto, onFilt
 
       <dl className="facts">
         <div><dt>Naissance</dt><dd>{formatDate(person.dateNaissance) || 'Inconnue'}</dd></div>
-        {gone && <div><dt>Décès</dt><dd>{formatDate(person.dateDeces)}</dd></div>}
+        {gone && <div><dt>Décès</dt><dd>{formatDate(person.dateDeces) || 'Date inconnue'}</dd></div>}
         {person.telephone && (
           <div><dt>Téléphone</dt><dd><a href={`tel:${person.telephone.replace(/\s/g, '')}`}>{person.telephone}</a></dd></div>
         )}

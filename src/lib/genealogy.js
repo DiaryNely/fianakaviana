@@ -363,6 +363,7 @@ export function countRelations(persons) {
 
 export function ageOf(person, at = new Date()) {
   if (!person.dateNaissance) return null
+  if (person.decede && !person.dateDeces) return null
   const end = person.dateDeces ? new Date(person.dateDeces) : at
   const birth = new Date(person.dateNaissance)
   let age = end.getFullYear() - birth.getFullYear()
@@ -372,7 +373,7 @@ export function ageOf(person, at = new Date()) {
 }
 
 export function familyStats(persons, refDate = new Date()) {
-  const vivants = persons.filter((p) => !p.dateDeces)
+  const vivants = persons.filter((p) => !p.decede && !p.dateDeces)
   const ages = vivants.map((p) => ageOf(p, refDate)).filter((a) => a !== null)
   const doyen = vivants
     .filter((p) => p.dateNaissance)
@@ -403,7 +404,7 @@ export function eventsForDate(persons, dateStr) {
   const deaths = []
   for (const p of persons) {
     if (p.dateNaissance && monthDay(p.dateNaissance) === md && Number(p.dateNaissance.slice(0, 4)) <= year) {
-      births.push({ person: p, date: p.dateNaissance, years: year - Number(p.dateNaissance.slice(0, 4)), vivant: !p.dateDeces })
+      births.push({ person: p, date: p.dateNaissance, years: year - Number(p.dateNaissance.slice(0, 4)), vivant: !p.decede && !p.dateDeces })
     }
     if (p.dateDeces && monthDay(p.dateDeces) === md && Number(p.dateDeces.slice(0, 4)) <= year) {
       deaths.push({ person: p, date: p.dateDeces, years: year - Number(p.dateDeces.slice(0, 4)) })
@@ -419,7 +420,7 @@ export function upcomingEvents(persons, field, from = new Date(), days = 30) {
   for (const p of persons) {
     const iso = p[field]
     if (!iso) continue
-    if (field === 'dateNaissance' && p.dateDeces) continue
+    if (field === 'dateNaissance' && (p.decede || p.dateDeces)) continue
     const [, m, d] = iso.split('-').map(Number)
     let next = new Date(start.getFullYear(), m - 1, d)
     if (next < start) next = new Date(start.getFullYear() + 1, m - 1, d)

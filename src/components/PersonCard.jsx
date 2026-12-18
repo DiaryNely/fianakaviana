@@ -8,13 +8,14 @@ const year = (iso) => (iso ? iso.slice(0, 4) : '')
 function PersonCard({ person, x, y, selected, onSelect }) {
   const died = year(person.dateDeces)
   const born = year(person.dateNaissance)
-  const years = died ? `${born || '?'} – ${died}` : born || '?'
-  const age = person.dateDeces ? null : ageOf(person)
+  const gone = Boolean(person.decede || person.dateDeces)
+  const years = gone ? `${born || '?'} – ${died || '?'}` : born || '?'
+  const age = gone ? null : ageOf(person)
 
   return (
     <button
       type="button"
-      className={`pcard g-${person.genre} ${person.dateDeces ? 'gone' : ''} ${selected ? 'selected' : ''}`}
+      className={`pcard g-${person.genre} ${gone ? 'gone' : ''} ${selected ? 'selected' : ''}`}
       style={{ left: x, top: y }}
       aria-label={`Voir ${fullName(person)}`}
       aria-pressed={selected}
@@ -27,7 +28,7 @@ function PersonCard({ person, x, y, selected, onSelect }) {
       <span className="pcard-body">
         <span className="pcard-first">
           <span>{person.prenom}</span>
-          {person.dateDeces && <span className="pcard-dagger" aria-label="Décédé(e)">†</span>}
+          {gone && <span className="pcard-dagger" aria-label="Décédé(e)">†</span>}
         </span>
         <span className="pcard-last">{person.nom}</span>
         <span className="pcard-life">

@@ -38,7 +38,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
     next.dateNaissance ||= ''
     next.dateDeces ||= ''
     setForm(next)
-    setDeceased(Boolean(next.dateDeces))
+    setDeceased(Boolean(next.decede || next.dateDeces))
   }, [open, person, presets]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }))
@@ -64,7 +64,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
     setSaving(true)
     try {
       const { id, ...rest } = form // eslint-disable-line no-unused-vars
-      await onSubmit({ ...rest, dateNaissance: form.dateNaissance || null, dateDeces }, person?.id || null)
+      await onSubmit({ ...rest, dateNaissance: form.dateNaissance || null, decede: deceased, dateDeces }, person?.id || null)
       onClose()
     } catch (err) {
       setError(err.message)
@@ -124,7 +124,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
         </label>
         {deceased && (
           <div className="field">
-            <label className="label" htmlFor="pf-deces">Date de décès</label>
+            <label className="label" htmlFor="pf-deces">Date de décès <span className="hint">(facultatif)</span></label>
             <DateField id="pf-deces" value={form.dateDeces} onChange={(dateDeces) => set({ dateDeces })} />
           </div>
         )}
