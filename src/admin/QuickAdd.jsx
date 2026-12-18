@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Sheet from '../components/Sheet'
 import Segmented from '../components/Segmented'
+import DateField from '../components/DateField'
 import Avatar from '../components/Avatar'
+import Icon from '../components/Icon'
 import { toast } from '../components/Toast'
 import { api } from '../lib/api'
 import { fullName } from '../lib/format'
@@ -37,6 +39,7 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const first = useRef(null)
+  const [formKey, setFormKey] = useState(0) // remet à zéro les champs date après « Ajouter et continuer »
 
   useEffect(() => { if (open) { setForm(blank()); setError('') } }, [open, relation]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -77,6 +80,7 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
       await onSaved?.(saved, keepOpen)
       if (keepOpen) {
         setForm((f) => ({ ...blank(), nom: f.nom, coParent: f.coParent }))
+        setFormKey((k) => k + 1)
         first.current?.focus()
       } else onClose()
     } catch (e) {
@@ -138,16 +142,16 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
         )}
 
         <div className="field">
-          <label className="label" htmlFor="qa-prenom">Prénom</label>
-          <input ref={first} id="qa-prenom" className="input" value={form.prenom} onChange={(e) => set({ prenom: e.target.value })} autoComplete="off" autoCapitalize="words" required />
+          <label className="label" htmlFor="qa-nom">Nom</label>
+          <input id="qa-nom" className="input" value={form.nom} onChange={(e) => set({ nom: e.target.value })} autoComplete="off" autoCapitalize="words" required data-autofocus={!form.nom ? '' : undefined} />
         </div>
         <div className="field">
-          <label className="label" htmlFor="qa-nom">Nom</label>
-          <input id="qa-nom" className="input" value={form.nom} onChange={(e) => set({ nom: e.target.value })} autoComplete="off" autoCapitalize="words" required />
+          <label className="label" htmlFor="qa-prenom">Prénom</label>
+          <input ref={first} id="qa-prenom" className="input" value={form.prenom} onChange={(e) => set({ prenom: e.target.value })} autoComplete="off" autoCapitalize="words" required data-autofocus={form.nom ? '' : undefined} />
         </div>
         <div className="field">
           <label className="label" htmlFor="qa-naissance">Date de naissance</label>
-          <input id="qa-naissance" className="input" type="date" value={form.dateNaissance} onChange={(e) => set({ dateNaissance: e.target.value })} />
+          <DateField key={formKey} id="qa-naissance" value={form.dateNaissance} onChange={(dateNaissance) => set({ dateNaissance })} />
         </div>
 
         <label className="switch-row">
@@ -158,7 +162,7 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
         {form.deceased && (
           <div className="field">
             <label className="label" htmlFor="qa-deces">Date de décès</label>
-            <input id="qa-deces" className="input" type="date" value={form.dateDeces} onChange={(e) => set({ dateDeces: e.target.value })} />
+            <DateField key={formKey} id="qa-deces" value={form.dateDeces} onChange={(dateDeces) => set({ dateDeces })} />
           </div>
         )}
 
@@ -186,7 +190,7 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
         )}
 
         <button type="button" className="btn btn-ghost btn-block" style={{ marginTop: 8 }} onClick={() => onMore?.(payload())}>
-          Ajouter une photo, un téléphone, une adresse
+          <Icon name="plus" size={20} />Ajouter une photo, un téléphone, une adresse
         </button>
       </form>
     </Sheet>

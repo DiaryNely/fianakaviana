@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import TreeCanvas from '../components/TreeCanvas'
@@ -36,20 +36,22 @@ export default function TreePage() {
   const selected = selectedId ? byId.get(selectedId) : null
   const focus = filter.focusId ? byId.get(filter.focusId) : null
 
-  // la carte choisie reste visible au-dessus de la feuille de détails (téléphone)
+  // bureau : le panneau latéral masque la droite, la carte se place au milieu de la partie visible
   const anchorX = useCallback(() => {
     if (!desktop) return 0.5
     const w = document.querySelector('.tree-screen')?.clientWidth || window.innerWidth
     return (w - 432) / 2 / w
   }, [desktop])
 
-  const anchor = useCallback(() => {
-    if (desktop) return 0.5
-    const screen = document.querySelector('.tree-screen')?.getBoundingClientRect()
-    if (!screen) return 0.3
-    const visible = window.innerHeight * 0.42 - screen.top
-    return Math.max(0.18, visible / 2 / screen.height)
-  }, [desktop])
+  // téléphone : la fiche couvre l'écran jusque sous la recherche (et le filtre actif) ;
+  // la personne est donc centrée dans l'arbre complet, visible dès qu'on referme la fiche
+  const anchor = useCallback(() => 0.5, [])
+
+  useLayoutEffect(() => {
+    if (!selectedId) return
+    const top = document.querySelector('.tree-float-top')?.getBoundingClientRect().bottom
+    if (top) document.documentElement.style.setProperty('--sheet-top', `${Math.round(top + 10)}px`)
+  }, [selectedId, filter.mode, filter.focusId])
 
   const select = useCallback((id, recenter = !desktop) => {
     setSelectedId(id)

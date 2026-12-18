@@ -3,11 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
 import Avatar from '../components/Avatar'
 import Icon from '../components/Icon'
+import DateField from '../components/DateField'
 import { useFamilyContext } from './FamilyLayout'
 import { eventsForDate, upcomingEvents } from '../lib/genealogy'
 import { fullName, formatDate, todayISO } from '../lib/format'
 
-const dayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+const weekdayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' })
+const dayMonthFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
+const cap = (t) => t.replace(/^./, (c) => c.toUpperCase())
 const shortDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric' })
 const shortMonth = new Intl.DateTimeFormat('fr-FR', { month: 'short' })
 
@@ -38,8 +41,9 @@ export default function EventsPage() {
       <h1 className="screen-title">Anniversaires</h1>
 
       <section className="today-hero" aria-labelledby="today-title">
-        <h2 id="today-title" style={{ textTransform: 'none' }}>
-          {dayFmt.format(new Date()).replace(/^./, (c) => c.toUpperCase())}
+        <h2 id="today-title">
+          <span className="hero-day">{cap(weekdayFmt.format(new Date()))}</span>
+          <span className="hero-date">{dayMonthFmt.format(new Date())}</span>
         </h2>
         <p>{todayCount ? `${plural(todayCount, 'anniversaire')} aujourd'hui dans la famille.` : 'Aucun anniversaire aujourd\'hui.'}</p>
         {todayCount > 0 && (
@@ -70,6 +74,36 @@ export default function EventsPage() {
 
       <section className="section">
         <div className="section-head">
+          <h2 className="section-title">Une autre date</h2>
+        </div>
+        <div className="field">
+          <label className="label visually-hidden" htmlFor="ev-date">Date</label>
+          <DateField id="ev-date" allowFuture value={date} onChange={setDate} />
+        </div>
+        {picked && (
+          picked.births.length + picked.deaths.length ? (
+            <div className="list">
+              {[...picked.births.map((e) => ({ ...e, kind: 'birth' })), ...picked.deaths.map((e) => ({ ...e, kind: 'death' }))].map((e) => (
+                <button key={`${e.kind}${e.person.id}`} type="button" className="row" onClick={() => open(e.person)}>
+                  <Avatar person={e.person} size="sm" />
+                  <span className="row-main">
+                    <span className="row-title">{fullName(e.person)}</span>
+                    <span className="row-sub" style={{ display: 'block' }}>
+                      {e.kind === 'birth' ? `Né${e.person.genre === 'F' ? 'e' : ''} le ${formatDate(e.date)}` : `Décédé${e.person.genre === 'F' ? 'e' : ''} le ${formatDate(e.date)}`}
+                    </span>
+                  </span>
+                  <span className={`kind ${e.kind === 'death' ? 'memory' : ''}`}>{e.kind === 'birth' ? `${e.years} ans` : plural(e.years, 'an')}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="empty" style={{ padding: '16px 0' }}>Aucun anniversaire le {formatDate(date)}.</p>
+          )
+        )}
+      </section>
+
+      <section className="section">
+        <div className="section-head">
           <h2 className="section-title">À venir</h2>
           <span className="section-note">60 prochains jours</span>
         </div>
@@ -95,36 +129,6 @@ export default function EventsPage() {
           </div>
         ) : (
           <p className="empty">Aucun anniversaire dans les 60 prochains jours.</p>
-        )}
-      </section>
-
-      <section className="section">
-        <div className="section-head">
-          <h2 className="section-title">Une autre date</h2>
-        </div>
-        <div className="field">
-          <label className="label visually-hidden" htmlFor="ev-date">Date</label>
-          <input id="ev-date" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </div>
-        {picked && (
-          picked.births.length + picked.deaths.length ? (
-            <div className="list">
-              {[...picked.births.map((e) => ({ ...e, kind: 'birth' })), ...picked.deaths.map((e) => ({ ...e, kind: 'death' }))].map((e) => (
-                <button key={`${e.kind}${e.person.id}`} type="button" className="row" onClick={() => open(e.person)}>
-                  <Avatar person={e.person} size="sm" />
-                  <span className="row-main">
-                    <span className="row-title">{fullName(e.person)}</span>
-                    <span className="row-sub" style={{ display: 'block' }}>
-                      {e.kind === 'birth' ? `Né${e.person.genre === 'F' ? 'e' : ''} le ${formatDate(e.date)}` : `Décédé${e.person.genre === 'F' ? 'e' : ''} le ${formatDate(e.date)}`}
-                    </span>
-                  </span>
-                  <span className={`kind ${e.kind === 'death' ? 'memory' : ''}`}>{e.kind === 'birth' ? `${e.years} ans` : plural(e.years, 'an')}</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p className="empty" style={{ padding: '16px 0' }}>Aucun anniversaire le {formatDate(date)}.</p>
-          )
         )}
       </section>
     </motion.main>

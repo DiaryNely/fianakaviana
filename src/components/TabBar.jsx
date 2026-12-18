@@ -8,12 +8,12 @@ export default function TabBar({ items }) {
     <nav className="tabbar" aria-label="Sections de la famille">
       <div className="tabbar-inner">
         {items.map((it) => (
-          <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
+          <NavLink key={it.to} to={it.to} end={it.end} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`} title={it.label} aria-label={it.label}>
             {({ isActive }) => (
               <>
                 {isActive && <motion.span layoutId="tab-dot" className="tab-dot" transition={{ type: 'spring', stiffness: 460, damping: 36 }} />}
                 <Icon name={it.icon} size={22} strokeWidth={isActive ? 2.2 : 1.8} />
-                <span>{isActive ? it.label : <span className="visually-hidden">{it.label}</span>}</span>
+                <span className="visually-hidden">{it.label}</span>
               </>
             )}
           </NavLink>

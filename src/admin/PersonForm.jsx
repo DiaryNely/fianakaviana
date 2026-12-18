@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Sheet from '../components/Sheet'
 import Segmented from '../components/Segmented'
+import DateField from '../components/DateField'
 import PersonPicker from '../components/PersonPicker'
 import Icon from '../components/Icon'
 import { resizePhoto } from '../lib/photo'
@@ -105,16 +106,16 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
           <Segmented label="Genre" value={form.genre} onChange={(genre) => set({ genre })} options={[{ value: 'M', label: 'Homme' }, { value: 'F', label: 'Femme' }]} />
         </div>
         <div className="field">
-          <label className="label" htmlFor="pf-prenom">Prénom</label>
-          <input id="pf-prenom" className="input" value={form.prenom} onChange={(e) => set({ prenom: e.target.value })} autoCapitalize="words" required />
+          <label className="label" htmlFor="pf-nom">Nom</label>
+          <input id="pf-nom" className="input" value={form.nom} onChange={(e) => set({ nom: e.target.value })} autoCapitalize="words" required data-autofocus={!form.nom ? '' : undefined} />
         </div>
         <div className="field">
-          <label className="label" htmlFor="pf-nom">Nom</label>
-          <input id="pf-nom" className="input" value={form.nom} onChange={(e) => set({ nom: e.target.value })} autoCapitalize="words" required />
+          <label className="label" htmlFor="pf-prenom">Prénom</label>
+          <input id="pf-prenom" className="input" value={form.prenom} onChange={(e) => set({ prenom: e.target.value })} autoCapitalize="words" required data-autofocus={form.nom ? '' : undefined} />
         </div>
         <div className="field">
           <label className="label" htmlFor="pf-naissance">Date de naissance</label>
-          <input id="pf-naissance" className="input" type="date" value={form.dateNaissance} onChange={(e) => set({ dateNaissance: e.target.value })} />
+          <DateField id="pf-naissance" value={form.dateNaissance} onChange={(dateNaissance) => set({ dateNaissance })} />
         </div>
         <label className="switch-row">
           <span className="label">Personne décédée</span>
@@ -124,7 +125,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
         {deceased && (
           <div className="field">
             <label className="label" htmlFor="pf-deces">Date de décès</label>
-            <input id="pf-deces" className="input" type="date" value={form.dateDeces} onChange={(e) => set({ dateDeces: e.target.value })} />
+            <DateField id="pf-deces" value={form.dateDeces} onChange={(dateDeces) => set({ dateDeces })} />
           </div>
         )}
 

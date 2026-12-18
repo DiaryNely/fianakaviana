@@ -6,14 +6,14 @@ import Sheet from '../components/Sheet'
 import JoinForm from '../components/JoinForm'
 import BaobabScene from '../components/BaobabScene'
 import { toast } from '../components/Toast'
-import { useMyFamilies, forgetFamily } from '../lib/myFamilies'
+import { useMyFamilies, forgetFamily, refreshMyFamilies } from '../lib/myFamilies'
 import { useSession } from '../lib/session'
 import { usePwa, installApp } from '../lib/pwa'
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } }
 const item = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 380, damping: 32 } } }
 
-function TopBar({ onColor = false }) {
+function TopBar({ onRefresh, refreshing }) {
   const { isAdmin } = useSession()
   const { canInstall } = usePwa()
   return (
@@ -23,6 +23,11 @@ function TopBar({ onColor = false }) {
         <span className="spacer" />
         {canInstall && (
           <button className="btn btn-ghost btn-sm" type="button" onClick={installApp}><Icon name="download" size={18} />Installer</button>
+        )}
+        {onRefresh && (
+          <button className="icon-btn" type="button" aria-label="Actualiser mes familles" disabled={refreshing} onClick={onRefresh}>
+            <Icon name="refresh" size={21} className={refreshing ? 'spin' : ''} />
+          </button>
         )}
         {isAdmin && <Link to="/admin" className="icon-btn" aria-label="Administration"><Icon name="settings" size={21} /></Link>}
       </div>
@@ -37,6 +42,16 @@ export default function Home() {
   const families = useMyFamilies()
   const [joining, setJoining] = useState(false)
   const [menu, setMenu] = useState(null)
+  const [refreshing, setRefreshing] = useState(false)
+
+  async function refresh() {
+    if (refreshing) return
+    setRefreshing(true)
+    const { failed, removed } = await refreshMyFamilies()
+    setRefreshing(false)
+    if (failed) toast('Impossible d\'actualiser. Vérifiez votre connexion.', 'x')
+    else toast(removed ? `À jour, ${removed} famille${removed > 1 ? 's' : ''} introuvable${removed > 1 ? 's' : ''} retirée${removed > 1 ? 's' : ''}` : 'Mes familles sont à jour')
+  }
 
   if (!families.length) {
     return (
@@ -68,8 +83,8 @@ export default function Home() {
 
   return (
     <>
-      <TopBar />
-      <main className="screen">
+      <TopBar onRefresh={refresh} refreshing={refreshing} />
+      <main className="screen screen-flex">
         <h1 className="screen-title">Mes<br />familles</h1>
         <motion.ul className="slabs" variants={list} initial="hidden" animate="show">
           {families.map((f, i) => (
@@ -92,9 +107,9 @@ export default function Home() {
         <button className="btn btn-outline btn-block" type="button" style={{ marginTop: 22 }} onClick={() => setJoining(true)}>
           <Icon name="plus" size={20} />Ouvrir une autre famille
         </button>
-        <div style={{ textAlign: 'center', marginTop: 8 }}>
+        <footer className="page-foot">
           <Link to="/admin" className="footer-link" style={{ color: 'var(--muted)' }}><Icon name="settings" size={16} />Administration</Link>
-        </div>
+        </footer>
       </main>
 
       <Sheet open={joining} onClose={() => setJoining(false)} title="Ouvrir une famille">

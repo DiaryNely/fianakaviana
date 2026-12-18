@@ -14,6 +14,7 @@ const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`
 export default function AdminFamilies() {
   const navigate = useNavigate()
   const [families, setFamilies] = useState(null)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
   const [menu, setMenu] = useState(null)
   const [sharing, setSharing] = useState(null)
@@ -29,6 +30,14 @@ export default function AdminFamilies() {
     }
   }, [])
   useEffect(() => { load() }, [load])
+
+  async function refresh() {
+    if (refreshing) return
+    setRefreshing(true)
+    await load()
+    setRefreshing(false)
+    toast('Liste à jour')
+  }
 
   async function copyLink(f) {
     try {
@@ -70,6 +79,9 @@ export default function AdminFamilies() {
         <div className="topbar-inner">
           <Link to="/" className="icon-btn" aria-label="Accueil"><Icon name="chevron-left" size={24} /></Link>
           <span className="topbar-title">Administration</span>
+          <button className="icon-btn" type="button" aria-label="Actualiser" disabled={refreshing} onClick={refresh}>
+            <Icon name="refresh" size={21} className={refreshing ? 'spin' : ''} />
+          </button>
           <button className="icon-btn" type="button" aria-label="Se déconnecter" onClick={() => logout().then(() => navigate('/'))}>
             <Icon name="log-out" size={21} />
           </button>

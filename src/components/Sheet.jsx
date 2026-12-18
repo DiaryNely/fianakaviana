@@ -28,7 +28,7 @@ export default function Sheet({ open, onClose, title, children, footer, variant 
 
   useEffect(() => {
     if (open && mode !== 'side') {
-      const t = setTimeout(() => panel.current?.querySelector('input, textarea, select')?.focus({ preventScroll: true }), 260)
+      const t = setTimeout(() => (panel.current?.querySelector('[data-autofocus]') || panel.current?.querySelector('input, textarea, select'))?.focus({ preventScroll: true }), 260)
       return () => clearTimeout(t)
     }
   }, [open, mode])

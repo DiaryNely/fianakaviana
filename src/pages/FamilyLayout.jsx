@@ -1,8 +1,9 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useState } from 'react'
 import { Link, NavLink, Outlet, useParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import Loader from '../components/Loader'
 import TabBar from '../components/TabBar'
+import { toast } from '../components/Toast'
 import { useFamily } from '../lib/useFamily'
 import { useSession } from '../lib/session'
 
@@ -14,6 +15,16 @@ export default function FamilyLayout() {
   const { code } = useParams()
   const { family, loading, error, reload } = useFamily(code)
   const { isAdmin } = useSession()
+  const [refreshing, setRefreshing] = useState(false)
+
+  async function refresh() {
+    if (refreshing) return
+    setRefreshing(true)
+    const fresh = await reload()
+    setRefreshing(false)
+    if (fresh) toast('Famille à jour')
+    else toast('Impossible d\'actualiser. Vérifiez votre connexion.', 'x')
+  }
 
   if (!family) {
     return (
@@ -65,6 +76,9 @@ export default function FamilyLayout() {
               </NavLink>
             ))}
           </nav>
+          <button className="icon-btn" type="button" aria-label="Actualiser" disabled={refreshing} onClick={refresh}>
+            <Icon name="refresh" size={21} className={refreshing ? 'spin' : ''} />
+          </button>
           {isAdmin && (
             <Link to="/admin" className="icon-btn" aria-label="Administration"><Icon name="settings" size={21} /></Link>
           )}
