@@ -76,7 +76,7 @@ function normalizePerson(input, id, existing = null) {
     p.photoHD = hd
   }
   if (!p.photoHD) delete p.photoHD
-  if (!p.nom || !p.prenom) throw httpError(400, 'Le nom et le prénom sont obligatoires')
+  if (!p.nom) throw httpError(400, 'Le nom est obligatoire')
   if (p.dateNaissance && p.dateDeces && p.dateDeces < p.dateNaissance) {
     throw httpError(400, 'La date de décès ne peut pas précéder la date de naissance')
   }

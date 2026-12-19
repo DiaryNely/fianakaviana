@@ -13,7 +13,7 @@ import { useFamilyContext } from './FamilyLayout'
 import { useSession } from '../lib/session'
 import { useIsDesktop } from '../lib/useMedia'
 import { api } from '../lib/api'
-import { fullName } from '../lib/format'
+import { fullName, shortName } from '../lib/format'
 import { indexById, visibleSetFor } from '../lib/genealogy'
 
 const FILTERS = { descendants: 'Descendants de', ancestors: 'Ancêtres de', branch: 'Branche de' }
@@ -83,7 +83,7 @@ export default function TreePage() {
   async function onSubmitForm(payload, pid) {
     const saved = pid ? await api.updatePerson(family.id, pid, payload) : await api.createPerson(family.id, payload)
     await reload()
-    toast(pid ? 'Modifications enregistrées' : `${saved.prenom} a été ajouté${saved.genre === 'F' ? 'e' : ''}`)
+    toast(pid ? 'Modifications enregistrées' : `${shortName(saved)} a été ajouté${saved.genre === 'F' ? 'e' : ''}`)
     setSelectedId(saved.id)
   }
 
@@ -138,7 +138,7 @@ export default function TreePage() {
           <AnimatePresence>
             {focus && (
               <motion.span className="chip" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-                {FILTERS[filter.mode]} {focus.prenom}
+                {FILTERS[filter.mode]} {shortName(focus)}
                 <button type="button" aria-label="Revenir à l'arbre complet" onClick={() => setFilter({ mode: 'full', focusId: null })}>
                   <Icon name="x" size={16} />
                 </button>
@@ -169,7 +169,7 @@ export default function TreePage() {
             onClick={() => (selected ? openQuick('child') : setQuick({ open: true, relation: null }))}
           >
             <Icon name="plus" size={22} strokeWidth={2.2} />
-            {selected ? `Enfant de ${selected.prenom}` : 'Ajouter une personne'}
+            {selected ? `Enfant de ${shortName(selected)}` : 'Ajouter une personne'}
           </motion.button>
         )}
       </AnimatePresence>
