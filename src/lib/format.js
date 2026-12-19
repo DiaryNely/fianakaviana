@@ -19,17 +19,17 @@ export function todayISO() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-/** Le prénom est facultatif : sans prénom, le nom prend la première ligne. */
-export const nameParts = (p) => (p.prenom ? { first: p.prenom, last: p.nom } : { first: p.nom, last: '' })
-export const shortName = (p) => p.prenom || p.nom
+/** Usage malgache : le nom d'abord (en grand), puis le prénom, facultatif. */
+export const nameParts = (p) => ({ first: p.nom, last: p.prenom || '' })
+export const shortName = (p) => fullName(p)
 
 export function fullName(person) {
-  return person ? `${person.prenom} ${person.nom}`.trim() : ''
+  return person ? `${person.nom} ${person.prenom || ''}`.trim() : ''
 }
 
 export function initials(person) {
   if (!person) return ''
-  return `${(person.prenom || '')[0] || ''}${(person.nom || '')[0] || ''}`.toUpperCase()
+  return `${(person.nom || '')[0] || ''}${(person.prenom || '')[0] || ''}`.toUpperCase()
 }
 
 /** Décédé(e) : indiqué explicitement, ou déduit d'une date de décès. La date reste facultative. */

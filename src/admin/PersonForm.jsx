@@ -78,7 +78,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
     }
   }
 
-  const initials = `${(form.prenom || '')[0] || ''}${(form.nom || '?')[0]}`.toUpperCase()
+  const initials = `${(form.nom || '?')[0]}${(form.prenom || '')[0] || ''}`.toUpperCase()
 
   return (
     <Sheet
