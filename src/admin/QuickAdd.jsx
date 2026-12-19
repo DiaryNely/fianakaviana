@@ -6,7 +6,7 @@ import Avatar from '../components/Avatar'
 import Icon from '../components/Icon'
 import { toast } from '../components/Toast'
 import { api } from '../lib/api'
-import { fullName } from '../lib/format'
+import { fullName, shortName } from '../lib/format'
 import { indexById } from '../lib/genealogy'
 
 const TITLES = { child: 'Ajouter un enfant', spouse: 'Ajouter un(e) conjoint(e)', parent: 'Ajouter un parent', none: 'Ajouter une personne' }
@@ -70,14 +70,14 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
 
   async function save(keepOpen) {
     setError('')
-    if (!form.prenom.trim() || !form.nom.trim()) { setError('Le prénom et le nom sont obligatoires.'); return }
+    if (!form.nom.trim()) { setError('Le nom est obligatoire.'); return }
     if (form.deceased && form.dateDeces && form.dateNaissance && form.dateDeces < form.dateNaissance) {
       setError('La date de décès ne peut pas précéder la date de naissance.'); return
     }
     setSaving(true)
     try {
       const saved = await api.createPerson(family.id, payload())
-      toast(`${saved.prenom} a été ajouté${saved.genre === 'F' ? 'e' : ''}`)
+      toast(`${shortName(saved)} a été ajouté${saved.genre === 'F' ? 'e' : ''}`)
       await onSaved?.(saved, keepOpen)
       if (keepOpen) {
         setForm((f) => ({ ...blank(), nom: f.nom, coParent: f.coParent }))
@@ -147,8 +147,8 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
           <input id="qa-nom" className="input" value={form.nom} onChange={(e) => set({ nom: e.target.value })} autoComplete="off" autoCapitalize="words" required data-autofocus={!form.nom ? '' : undefined} />
         </div>
         <div className="field">
-          <label className="label" htmlFor="qa-prenom">Prénom</label>
-          <input ref={first} id="qa-prenom" className="input" value={form.prenom} onChange={(e) => set({ prenom: e.target.value })} autoComplete="off" autoCapitalize="words" required data-autofocus={form.nom ? '' : undefined} />
+          <label className="label" htmlFor="qa-prenom">Prénom <span className="hint">(facultatif)</span></label>
+          <input ref={first} id="qa-prenom" className="input" value={form.prenom} onChange={(e) => set({ prenom: e.target.value })} autoComplete="off" autoCapitalize="words" data-autofocus={form.nom ? '' : undefined} />
         </div>
         <div className="field">
           <label className="label" htmlFor="qa-naissance">Date de naissance</label>
@@ -174,7 +174,7 @@ export default function QuickAdd({ open, onClose, family, relation, onSaved, onM
               label="Autre parent"
               value={form.coParent || ''}
               onChange={(coParent) => set({ coParent: coParent || null })}
-              options={[...spouses.map((s) => ({ value: s.id, label: s.prenom })), { value: '', label: 'Aucun' }]}
+              options={[...spouses.map((s) => ({ value: s.id, label: shortName(s) })), { value: '', label: 'Aucun' }]}
             />
           </div>
         )}

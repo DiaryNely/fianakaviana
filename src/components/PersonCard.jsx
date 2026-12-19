@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { fullName, initials } from '../lib/format'
+import { fullName, initials, nameParts } from '../lib/format'
 import { ageOf } from '../lib/genealogy'
 
 const year = (iso) => (iso ? iso.slice(0, 4) : '')
@@ -9,6 +9,7 @@ function PersonCard({ person, x, y, selected, onSelect, onPhoto }) {
   const died = year(person.dateDeces)
   const born = year(person.dateNaissance)
   const gone = Boolean(person.decede || person.dateDeces)
+  const { first, last } = nameParts(person)
   const years = gone ? `${born || '?'} – ${died || '?'}` : born || '?'
   const age = gone ? null : ageOf(person)
 
@@ -30,10 +31,10 @@ function PersonCard({ person, x, y, selected, onSelect, onPhoto }) {
       </span>
       <span className="pcard-body">
         <span className="pcard-first">
-          <span>{person.prenom}</span>
+          <span>{first}</span>
           {gone && <span className="pcard-dagger" aria-label="Décédé(e)">†</span>}
         </span>
-        <span className="pcard-last">{person.nom}</span>
+        {last && <span className="pcard-last">{last}</span>}
         <span className="pcard-life">
           <span className="mono">{years}</span>
           {age !== null && <span>{age} ans</span>}

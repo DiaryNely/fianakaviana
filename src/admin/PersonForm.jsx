@@ -61,7 +61,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
   async function submit(e) {
     e.preventDefault()
     setError('')
-    if (!form.prenom.trim() || !form.nom.trim()) { setError('Le prénom et le nom sont obligatoires.'); return }
+    if (!form.nom.trim()) { setError('Le nom est obligatoire.'); return }
     const dateDeces = deceased ? form.dateDeces || null : null
     if (form.dateNaissance && dateDeces && dateDeces < form.dateNaissance) {
       setError('La date de décès ne peut pas précéder la date de naissance.'); return
@@ -78,7 +78,7 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
     }
   }
 
-  const initials = `${(form.prenom || '?')[0]}${(form.nom || '?')[0]}`.toUpperCase()
+  const initials = `${(form.prenom || '')[0] || ''}${(form.nom || '?')[0]}`.toUpperCase()
 
   return (
     <Sheet
@@ -115,8 +115,8 @@ export default function PersonForm({ open, onClose, persons, person, presets, on
           <input id="pf-nom" className="input" value={form.nom} onChange={(e) => set({ nom: e.target.value })} autoCapitalize="words" required data-autofocus={!form.nom ? '' : undefined} />
         </div>
         <div className="field">
-          <label className="label" htmlFor="pf-prenom">Prénom</label>
-          <input id="pf-prenom" className="input" value={form.prenom} onChange={(e) => set({ prenom: e.target.value })} autoCapitalize="words" required data-autofocus={form.nom ? '' : undefined} />
+          <label className="label" htmlFor="pf-prenom">Prénom <span className="hint">(facultatif)</span></label>
+          <input id="pf-prenom" className="input" value={form.prenom} onChange={(e) => set({ prenom: e.target.value })} autoCapitalize="words" data-autofocus={form.nom ? '' : undefined} />
         </div>
         <div className="field">
           <label className="label" htmlFor="pf-naissance">Date de naissance</label>

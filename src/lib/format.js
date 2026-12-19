@@ -19,6 +19,10 @@ export function todayISO() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
+/** Le prénom est facultatif : sans prénom, le nom prend la première ligne. */
+export const nameParts = (p) => (p.prenom ? { first: p.prenom, last: p.nom } : { first: p.nom, last: '' })
+export const shortName = (p) => p.prenom || p.nom
+
 export function fullName(person) {
   return person ? `${person.prenom} ${person.nom}`.trim() : ''
 }
