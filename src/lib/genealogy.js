@@ -121,17 +121,24 @@ function buildUnitForest(persons, visible, rootId = null) {
     return out
   }
 
+  const hasParents = (id) => {
+    const p = byId.get(id)
+    return Boolean(p && (isVis(p.pereId) || isVis(p.mereId)))
+  }
+  const partnersOf = (pid) => [...(byId.get(pid).conjointIds || []), ...coParents(pid)].filter(isVis)
+
   function buildUnit(pid, gen) {
     placed.add(pid)
-    const p = byId.get(pid)
-    const partners = []
-    for (const sid of [...(p.conjointIds || []), ...coParents(pid)]) {
-      if (isVis(sid) && !placed.has(sid) && !partners.includes(sid)) {
-        partners.push(sid)
-        placed.add(sid)
+    const members = [pid]
+    for (let i = 0; i < members.length; i++) {
+      for (const sid of partnersOf(members[i])) {
+        // conjoints directs, puis les autres unions de ces conjoints (remariage) s'ils n'ont pas leur propre lignée
+        if (!placed.has(sid) && (i === 0 || !hasParents(sid))) {
+          members.push(sid)
+          placed.add(sid)
+        }
       }
     }
-    const members = [pid, ...partners]
     const kids = persons
       .filter((c) => isVis(c.id) && !placed.has(c.id) && members.some((m) => c.pereId === m || c.mereId === m))
       .sort(compareBirth)
@@ -141,11 +148,19 @@ function buildUnitForest(persons, visible, rootId = null) {
 
   if (rootId) return [buildUnit(rootId, 0)]
 
+  /*
+   * Une personne sans parents n'est une « tête de lignée » que si aucun de ses conjoints n'a de parents :
+   * sinon c'est un conjoint entré dans la famille, qui doit rester à côté de son partenaire dans la
+   * branche principale au lieu d'ouvrir un arbre à part. La plus grande lignée est construite en premier.
+   */
+  const founders = persons
+    .filter((p) => isVis(p.id) && !hasParents(p.id) && !partnersOf(p.id).some(hasParents))
+    .map((p) => ({ p, size: descendantsSet(persons, p.id).size }))
+    .sort((x, y) => y.size - x.size || compareBirth(x.p, y.p))
+
   const forest = []
-  const roots = persons
-    .filter((p) => isVis(p.id) && !isVis(p.pereId) && !isVis(p.mereId))
-    .sort(compareBirth)
-  for (const r of roots) if (!placed.has(r.id)) forest.push(buildUnit(r.id, 0))
+  for (const { p } of founders) if (!placed.has(p.id)) forest.push(buildUnit(p.id, 0))
+  for (const p of persons) if (isVis(p.id) && !placed.has(p.id) && !hasParents(p.id)) forest.push(buildUnit(p.id, 0))
   for (const p of persons) if (isVis(p.id) && !placed.has(p.id)) forest.push(buildUnit(p.id, 0))
   return forest
 }
@@ -167,7 +182,7 @@ function areCoupled(byId, aId, bId) {
   )
 }
 
-function assignUnit(unit, x0, byId, nodes, edges, pos) {
+function assignUnit(unit, x0, byId, nodes, edges, pos, drawn) {
   const cx = x0 + unit.w / 2
   const rowY = unit.gen * LEVEL_H
   const startX = cx - unit.membersW / 2
@@ -181,6 +196,7 @@ function assignUnit(unit, x0, byId, nodes, edges, pos) {
   for (let i = 0; i < unit.members.length; i++) {
     for (let j = i + 1; j < unit.members.length; j++) {
       if (!areCoupled(byId, unit.members[i], unit.members[j])) continue
+      drawn.add(coupleKey(unit.members[i], unit.members[j]))
       const a = pos.get(unit.members[i])
       const b = pos.get(unit.members[j])
       if (j === i + 1) {
@@ -197,7 +213,7 @@ function assignUnit(unit, x0, byId, nodes, edges, pos) {
 
   let cur = x0 + (unit.w - unit.childrenW) / 2
   for (const ch of unit.children) {
-    assignUnit(ch, cur, byId, nodes, edges, pos)
+    assignUnit(ch, cur, byId, nodes, edges, pos, drawn)
     cur += ch.w + SIBLING_GAP
 
     // lien parents → enfant
@@ -231,6 +247,58 @@ function assignUnit(unit, x0, byId, nodes, edges, pos) {
       kind: 'pc',
       pts: [[ax, ay], [ax, busY], [childNode.x + CARD_W / 2, busY], [childNode.x + CARD_W / 2, childNode.y]]
     })
+    if (father) drawn.add(`${father.id}>${child.id}`)
+    if (mother) drawn.add(`${mother.id}>${child.id}`)
+  }
+}
+
+const coupleKey = (a, b) => [a, b].sort().join('|')
+
+// Décalage de génération d'un arbre secondaire (beaux-parents, par ex.) : ses parents se placent
+// juste au-dessus de leur enfant déjà dessiné dans la branche principale.
+function alignGeneration(unit, byId, pos) {
+  const units = []
+  const walk = (u) => { units.push(u); u.children.forEach(walk) }
+  walk(unit)
+  for (const u of units) {
+    for (const [id, node] of pos) {
+      const child = byId.get(id)
+      if (u.members.includes(child.pereId) || u.members.includes(child.mereId)) {
+        const shift = Math.round(node.y / LEVEL_H) - 1 - u.gen
+        for (const other of units) other.gen += shift
+        return
+      }
+    }
+  }
+}
+
+// Relie les parents et conjoints qui se trouvent dans deux branches différentes.
+function addCrossLinks(byId, nodes, edges, pos, drawn) {
+  for (const node of nodes) {
+    const child = byId.get(node.id)
+    for (const parentId of [child.pereId, child.mereId]) {
+      const parent = parentId && pos.get(parentId)
+      if (!parent || drawn.has(`${parentId}>${child.id}`)) continue
+      const otherId = parentId === child.pereId ? child.mereId : child.pereId
+      const other = otherId && pos.get(otherId)
+      const beside = other && other.y === parent.y && Math.abs(other.x - parent.x) === CARD_W + COUPLE_GAP
+      const ax = beside ? (parent.x + other.x) / 2 + CARD_W / 2 : parent.x + CARD_W / 2
+      const ay = beside ? parent.y + CARD_H / 2 : parent.y + CARD_H
+      const busY = node.y - 66
+      edges.push({ kind: 'pc', pts: [[ax, ay], [ax, busY], [node.x + CARD_W / 2, busY], [node.x + CARD_W / 2, node.y]] })
+      drawn.add(`${parentId}>${child.id}`)
+      if (beside) drawn.add(`${otherId}>${child.id}`)
+    }
+    for (const spouseId of child.conjointIds || []) {
+      const spouse = pos.get(spouseId)
+      if (!spouse || drawn.has(coupleKey(node.id, spouseId))) continue
+      const below = Math.max(node.y, spouse.y) + CARD_H + 22
+      edges.push({
+        kind: 'couple',
+        pts: [[node.x + CARD_W / 2, node.y + CARD_H], [node.x + CARD_W / 2, below], [spouse.x + CARD_W / 2, below], [spouse.x + CARD_W / 2, spouse.y + CARD_H]]
+      })
+      drawn.add(coupleKey(node.id, spouseId))
+    }
   }
 }
 
@@ -240,12 +308,15 @@ function layoutForestRaw(persons, visible, rootId = null) {
   const nodes = []
   const edges = []
   const pos = new Map()
+  const drawn = new Set()
   let cursor = 0
   for (const unit of forest) {
     measureUnit(unit)
-    assignUnit(unit, cursor, byId, nodes, edges, pos)
+    if (pos.size) alignGeneration(unit, byId, pos)
+    assignUnit(unit, cursor, byId, nodes, edges, pos, drawn)
     cursor += unit.w + TREE_GAP
   }
+  addCrossLinks(byId, nodes, edges, pos, drawn)
   return { nodes, edges }
 }
 
@@ -353,15 +424,18 @@ export function computeLayout(persons, { mode = 'full', focusId = null } = {}) {
 /* ------------------------------------------------------------------ */
 
 export function countGenerations(persons) {
-  if (!persons.length) return 0
-  const forest = buildUnitForest(persons, new Set(persons.map((p) => p.id)))
-  let max = 0
-  const walk = (unit) => {
-    max = Math.max(max, unit.gen + 1)
-    unit.children.forEach(walk)
+  const byId = indexById(persons)
+  const memo = new Map()
+  const depth = (id) => {
+    if (!id || !byId.has(id)) return 0
+    if (!memo.has(id)) {
+      memo.set(id, 1) // garde-fou contre une boucle dans des données incohérentes
+      const p = byId.get(id)
+      memo.set(id, 1 + Math.max(depth(p.pereId), depth(p.mereId)))
+    }
+    return memo.get(id)
   }
-  forest.forEach(walk)
-  return max
+  return persons.reduce((max, p) => Math.max(max, depth(p.id)), 0)
 }
 
 export function countRelations(persons) {

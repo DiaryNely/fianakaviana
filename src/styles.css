@@ -1260,3 +1260,46 @@ input:focus-visible + .switch { outline: 3px solid var(--saffron); outline-offse
 .photo-viewer img { max-width: 100%; max-height: calc(100dvh - 140px); object-fit: contain; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); cursor: default; }
 .photo-viewer-close { position: absolute; top: 12px; right: 12px; color: #fff; background: rgba(255, 255, 255, 0.14); }
 .photo-viewer-name { color: #fff; font-weight: 600; }
+
+/* ------------------------------------------------------------------ */
+/* Glisser-déposer : relier deux fiches (administration)               */
+/* ------------------------------------------------------------------ */
+
+.tree-viewport.can-link .pcard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.pcard[data-dragging] { opacity: 0.3; }
+.pcard[data-drop] { box-shadow: 0 0 0 6px var(--saffron), 0 16px 34px rgba(26, 18, 64, 0.3); transform: scale(1.06); z-index: 1; }
+.pcard.pcard-ghost {
+  position: fixed;
+  left: 0 !important;
+  top: 0 !important;
+  z-index: var(--z-toast);
+  transform-origin: 0 0;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px var(--jacaranda), 0 22px 44px rgba(26, 18, 64, 0.35);
+  transition: none;
+}
+
+.link-pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 4px 0 20px; text-align: center; }
+.link-pair > div { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.link-pair strong { font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.link-pair > span { font-size: 24px; color: var(--jacaranda); }
+.link-choices { display: grid; gap: 8px; margin-bottom: 18px; }
+.link-choice {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  text-align: left;
+  font-weight: 700;
+  color: var(--night);
+  cursor: pointer;
+}
+.link-choice[aria-checked='true'] { border-color: var(--night); background: var(--brume); box-shadow: inset 6px 0 0 var(--saffron); }
+.link-choice:disabled { opacity: 0.55; cursor: not-allowed; }
+.link-choice small { font-weight: 500; color: var(--muted); }
+.link-summary { font-size: 16px; }
+.link-warning { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-weight: 600; font-size: 14px; }

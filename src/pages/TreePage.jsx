@@ -9,6 +9,8 @@ import Icon from '../components/Icon'
 import { toast } from '../components/Toast'
 import QuickAdd from '../admin/QuickAdd'
 import PersonForm from '../admin/PersonForm'
+import LinkSheet from '../admin/LinkSheet'
+import { storage } from '../lib/store'
 import { useFamilyContext } from './FamilyLayout'
 import { useSession } from '../lib/session'
 import { useIsDesktop } from '../lib/useMedia'
@@ -32,6 +34,29 @@ export default function TreePage() {
   const [quick, setQuick] = useState({ open: false, relation: null })
   const [form, setForm] = useState({ open: false, person: null, presets: null })
   const [deleting, setDeleting] = useState(null)
+  const [link, setLink] = useState(null) // fiche déposée sur une autre : { sourceId, targetId }
+
+  // astuce montrée une seule fois à l'administrateur
+  useEffect(() => {
+    if (!isAdmin || persons.length < 2 || storage.read('fianakaviana.astuce-glisser', false)) return
+    storage.write('fianakaviana.astuce-glisser', true)
+    toast('Astuce : glissez une fiche sur une autre pour les relier', 'branch')
+  }, [isAdmin, persons.length])
+
+  const onDropPerson = useCallback((sourceId, targetId) => setLink({ sourceId, targetId }), [])
+
+  async function confirmLink(source, changes) {
+    const { id, hd, ...rest } = source // eslint-disable-line no-unused-vars
+    try {
+      await api.updatePerson(family.id, id, { ...rest, ...changes })
+      setLink(null)
+      await reload()
+      toast('Lien enregistré')
+      setTimeout(() => canvas.current?.centerOn(id, null), 120)
+    } catch (e) {
+      toast(e.message, 'x')
+    }
+  }
 
   const selected = selectedId ? byId.get(selectedId) : null
   const focus = filter.focusId ? byId.get(filter.focusId) : null
@@ -119,6 +144,8 @@ export default function TreePage() {
           selectedId={selectedId}
           onSelect={(id) => select(id)}
           onBackground={() => setSelectedId(null)}
+          canDrag={isAdmin}
+          onDropPerson={onDropPerson}
         />
       ) : (
         <div className="empty" style={{ paddingTop: '22vh' }}>
@@ -192,6 +219,7 @@ export default function TreePage() {
 
       {isAdmin && (
         <>
+          <LinkSheet link={link} persons={persons} onClose={() => setLink(null)} onConfirm={confirmLink} />
           <QuickAdd
             open={quick.open}
             relation={quick.relation}

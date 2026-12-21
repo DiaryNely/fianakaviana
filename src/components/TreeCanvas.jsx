@@ -1,6 +1,7 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import PersonCard from './PersonCard'
 import { openPhoto } from './PhotoViewer'
+import { useCardDrag } from '../lib/useCardDrag'
 import { computeLayout, indexById, CARD_W, CARD_H } from '../lib/genealogy'
 
 const clampK = (k) => Math.min(2.5, Math.max(0.08, k))
@@ -46,7 +47,7 @@ const Nodes = memo(function Nodes({ layout, byId, selectedId, onSelect, onPhoto 
  * Canevas de l'arbre : déplacement au doigt / à la souris, pinch, molette.
  * La transformation est écrite directement dans le DOM (pas de re-rendu à chaque mouvement).
  */
-const TreeCanvas = forwardRef(function TreeCanvas({ persons, mode, focusId, selectedId, onSelect, onBackground }, ref) {
+const TreeCanvas = forwardRef(function TreeCanvas({ persons, mode, focusId, selectedId, onSelect, onBackground, canDrag = false, onDropPerson }, ref) {
   const viewport = useRef(null)
   const stage = useRef(null)
   const view = useRef({ x: 0, y: 0, k: 1 })
@@ -148,9 +149,23 @@ const TreeCanvas = forwardRef(function TreeCanvas({ persons, mode, focusId, sele
     return () => vp.removeEventListener('wheel', onWheel)
   }, [paint])
 
+  // administration : glisser une fiche sur une autre pour les relier
+  const pan = useCallback((dx, dy) => {
+    view.current.x += dx
+    view.current.y += dy
+    paint()
+  }, [paint])
+  const onCardLift = useCallback(() => {
+    const g = gesture.current
+    g.moved = true // le clic qui suit le dépôt ne doit pas ouvrir la fiche
+    g.last = null
+  }, [])
+  const card = useCardDrag({ enabled: canDrag, viewport, pan, onDrop: onDropPerson, onStart: onCardLift })
+
   function onPointerDown(e) {
     const g = gesture.current
     cancelAnimationFrame(anim.current)
+    card.down(e)
     g.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (g.pointers.size === 1) {
       g.last = { x: e.clientX, y: e.clientY }
@@ -165,6 +180,7 @@ const TreeCanvas = forwardRef(function TreeCanvas({ persons, mode, focusId, sele
   }
 
   function onPointerMove(e) {
+    if (card.move(e)) return
     const g = gesture.current
     if (!g.pointers.has(e.pointerId)) return
     g.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -206,6 +222,7 @@ const TreeCanvas = forwardRef(function TreeCanvas({ persons, mode, focusId, sele
   }
 
   function onPointerUp(e) {
+    card.up(e)
     const g = gesture.current
     if (!g.pointers.has(e.pointerId)) return
     g.pointers.delete(e.pointerId)
@@ -232,7 +249,8 @@ const TreeCanvas = forwardRef(function TreeCanvas({ persons, mode, focusId, sele
   return (
     <div
       ref={viewport}
-      className={`tree-viewport ${dragging ? 'dragging' : ''}`}
+      className={`tree-viewport ${dragging ? 'dragging' : ''} ${canDrag ? 'can-link' : ''}`}
+      onContextMenu={canDrag ? (e) => e.preventDefault() : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
